@@ -1430,9 +1430,15 @@ html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
    gets an opaque paper: the file tree, tabs and diffs used to sit on top of
    the wallpaper through the tinted glass and lost contrast. #FAA364 is a warm
    mid-tone that keeps the same dark ink legible in both themes. The native
-   left sidebar above is deliberately left untouched. */
+   left sidebar above is deliberately left untouched.
+
+   Only tokens go on the panel box itself: it is an absolutely positioned
+   layout container that keeps the width of its dock even while the dock is
+   slid away (the closed state is a transform plus visibility:hidden, which
+   still occupies layout), so painting it left a stale coloured slab that grew
+   with the drag but never came back. The paper is painted on the dock
+   surfaces instead, which move and resize with the visible column. */
 html.uak-liquid [data-sidebar-right-panel] {
-  background-color: #FAA364 !important;
   --dsw-specific-sidebar-fill: #FAA364;
   --dsw-alias-bg-base: #FAA364;
   --dsw-alias-bg-layer-1: #FAA364;
@@ -1447,6 +1453,11 @@ html.uak-liquid [data-sidebar-right-panel] {
   --dsw-alias-border-l1: rgb(42 21 8 / .12);
   --dsw-alias-border-l2: rgb(42 21 8 / .18);
   --dsw-alias-border-l3: rgb(42 21 8 / .24);
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-empty],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] {
+  background-color: #FAA364 !important;
 }
 /* L2 composer card: the real container is the composer seat's card. */
 html.uak-liquid [data-composer-card], html.uak-liquid [data-uak-glass-card],
