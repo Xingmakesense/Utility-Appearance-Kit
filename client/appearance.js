@@ -8,31 +8,33 @@ html.uak-liquid body #root, html.uak-liquid body #app { background: transparent 
 .uak-liquid-wash { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 15% 20%, rgb(96 165 250 / .15), transparent 40%), radial-gradient(circle at 85% 80%, rgb(168 85 247 / .12), transparent 45%); mix-blend-mode: overlay; }
 /* No pseudo element and no injected layer here: a backdrop-filter (or a new
    stacking layer) on the sidebar is what moved the host's fixed collapse
-   toggle, and the overlay also hid sidebar content. A flat, opaque paper
-   instead: the wallpaper used to show straight through the tinted glass and
-   the sidebar labels lost contrast against bright parts of the image. The ink
-   tokens flip to dark here because the paper is light. #FAA364 is a warm
-   mid-tone accent that keeps the same dark ink legible in both themes. */
-html.uak-liquid [class*='_sidebarCol'] {
+   toggle, and the overlay also hid sidebar content. A flat tint only: the
+   native left sidebar keeps the frosted look. */
+html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
+  background-color: rgb(20 25 35 / var(--uak-bg-alpha, .6)) !important;
+  border-color: rgb(255 255 255 / .05) !important;
+}
+/* The right workbench column (better-sidebar's dock) is the one surface that
+   gets an opaque paper: the file tree, tabs and diffs used to sit on top of
+   the wallpaper through the tinted glass and lost contrast. #FAA364 is a warm
+   mid-tone that keeps the same dark ink legible in both themes. The native
+   left sidebar above is deliberately left untouched. */
+html.uak-liquid [data-sidebar-right-panel] {
   background-color: #FAA364 !important;
   --dsw-specific-sidebar-fill: #FAA364;
+  --dsw-alias-bg-base: #FAA364;
+  --dsw-alias-bg-layer-1: #FAA364;
+  --dsw-alias-bg-layer-2: #f8b079;
+  --dsw-alias-bg-layer-3: #f6bd8c;
   --dsw-alias-label-primary: #2a1508;
   --dsw-alias-label-secondary: #46250f;
   --dsw-alias-label-tertiary: #633a1c;
   --dsw-alias-label-caption: #633a1c;
-  --dsw-alias-bg-layer-1: rgb(42 21 8 / .05);
-  --dsw-alias-bg-layer-2: rgb(42 21 8 / .08);
   --dsw-alias-fill-secondary: rgb(42 21 8 / .10);
   --dsw-alias-interactive-bg-hover: rgb(42 21 8 / .12);
   --dsw-alias-border-l1: rgb(42 21 8 / .12);
   --dsw-alias-border-l2: rgb(42 21 8 / .18);
   --dsw-alias-border-l3: rgb(42 21 8 / .24);
-}
-/* The slot host uses display: contents; the sidebar root inside it must not
-   paint a second, darker fill over the paper. */
-html.uak-liquid [data-slot="sidebar"], html.uak-liquid [data-slot="sidebar"] > * {
-  background-color: transparent !important;
-  border-color: rgb(42 21 8 / .16) !important;
 }
 /* L2 composer card: the real container is the composer seat's card. */
 html.uak-liquid [data-composer-card], html.uak-liquid [data-uak-glass-card],
