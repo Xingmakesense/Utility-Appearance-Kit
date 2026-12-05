@@ -34,6 +34,7 @@
         // the only value, so every host renders the same budget.
         const UAK_STATS_HEIGHT = 360;
         const UAK_DEFAULTS = Object.freeze({
+            liquidGlass: true, backgroundImage: true, homeCard: true,
             imageUrl: "", imageMode: "cover", opacity: 0,
             brightness: 100,
             glassOpacity: 70, glassBlur: 18,
@@ -49,6 +50,11 @@
             const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
             const pop = source.popBg && typeof source.popBg === "object" ? source.popBg : {};
             return {
+                // Display switches: only an explicit `false` turns a layer off,
+                // so settings written before these keys existed keep every layer.
+                liquidGlass: source.liquidGlass !== false,
+                backgroundImage: source.backgroundImage !== false,
+                homeCard: source.homeCard !== false,
                 imageUrl: uakMediaUrl(source.imageUrl),
                 imageMode: ["cover", "contain", "repeat"].includes(source.imageMode) ? source.imageMode : "cover",
                 opacity: uakClamp(source.opacity, 0, 100, 0),

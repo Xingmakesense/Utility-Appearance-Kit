@@ -26,6 +26,10 @@ export function sanitizeAppearance(raw) {
     const value = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
     const pop = value.popBg && typeof value.popBg === "object" ? value.popBg : {};
     return {
+        // Display switches: absent legacy files read as "on".
+        liquidGlass: value.liquidGlass !== false,
+        backgroundImage: value.backgroundImage !== false,
+        homeCard: value.homeCard !== false,
         imageUrl: mediaUrl(value.imageUrl),
         imageMode: ["cover", "contain", "repeat"].includes(value.imageMode) ? value.imageMode : "cover",
         opacity: clamp(value.opacity, 0, 100, 0),

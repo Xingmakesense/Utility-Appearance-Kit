@@ -175,6 +175,14 @@ assert.equal("bodyHeight" in defaults, false, "the statistics height is no longe
 assert.equal("bodyHeight" in uakSanitizeSettings({ bodyHeight: 520 }), false,
     "a legacy persisted height must not return");
 assert.equal(defaults.glassBlur, 18);
+// Display switches default to on so an existing settings file keeps every layer.
+assert.equal(defaults.liquidGlass, true);
+assert.equal(defaults.homeCard, true);
+assert.equal(defaults.backgroundImage, true);
+assert.equal(uakSanitizeSettings({ liquidGlass: false, homeCard: false, backgroundImage: false }).liquidGlass, false,
+    "an explicit false must survive sanitisation");
+assert.equal(uakSanitizeSettings({ liquidGlass: "off" }).liquidGlass, true,
+    "only a real false turns a layer off");
 assert.equal(uakSanitizeSettings({ imageUrl: "javascript:alert(1)" }).imageUrl, "");
 // The popover preference lives under `popBg` since 721527f; the flat keys are
 // gone, so clamping is asserted on the shape the UI actually reads.

@@ -958,6 +958,9 @@ const DEFAULT_OPTIONS = Object.freeze({ slider: true });
 .dsh-uak-peakTip {
     position: fixed;
     z-index: 10001;
+    /* Requested: the expand popover sits at one third of its previous
+       (fully opaque) weight so it reads as a hint over the content. */
+    opacity: .33;
     width: max-content;
     max-width: 220px;
     padding: 7px 10px;
@@ -1203,6 +1206,7 @@ const UAK_SETTINGS_KEY = "utility-appearance-kit/settings";
         // the only value, so every host renders the same budget.
         const UAK_STATS_HEIGHT = 360;
         const UAK_DEFAULTS = Object.freeze({
+            liquidGlass: true, backgroundImage: true, homeCard: true,
             imageUrl: "", imageMode: "cover", opacity: 0,
             brightness: 100,
             glassOpacity: 70, glassBlur: 18,
@@ -1218,6 +1222,11 @@ const UAK_SETTINGS_KEY = "utility-appearance-kit/settings";
             const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
             const pop = source.popBg && typeof source.popBg === "object" ? source.popBg : {};
             return {
+                // Display switches: only an explicit `false` turns a layer off,
+                // so settings written before these keys existed keep every layer.
+                liquidGlass: source.liquidGlass !== false,
+                backgroundImage: source.backgroundImage !== false,
+                homeCard: source.homeCard !== false,
                 imageUrl: uakMediaUrl(source.imageUrl),
                 imageMode: ["cover", "contain", "repeat"].includes(source.imageMode) ? source.imageMode : "cover",
                 opacity: uakClamp(source.opacity, 0, 100, 0),
@@ -1411,10 +1420,31 @@ html.uak-liquid body #root, html.uak-liquid body #app { background: transparent 
 .uak-liquid-wash { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(circle at 15% 20%, rgb(96 165 250 / .15), transparent 40%), radial-gradient(circle at 85% 80%, rgb(168 85 247 / .12), transparent 45%); mix-blend-mode: overlay; }
 /* No pseudo element and no injected layer here: a backdrop-filter (or a new
    stacking layer) on the sidebar is what moved the host's fixed collapse
-   toggle, and the overlay also hid sidebar content. A flat tint only. */
-html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
-  background-color: rgb(20 25 35 / var(--uak-bg-alpha, .6)) !important;
-  border-color: rgb(255 255 255 / .05) !important;
+   toggle, and the overlay also hid sidebar content. A flat, opaque paper
+   instead: the wallpaper used to show straight through the tinted glass and
+   the sidebar labels lost contrast against bright parts of the image. The ink
+   tokens flip to dark here because the paper is light. #FAA364 is a warm
+   mid-tone accent that keeps the same dark ink legible in both themes. */
+html.uak-liquid [class*='_sidebarCol'] {
+  background-color: #FAA364 !important;
+  --dsw-specific-sidebar-fill: #FAA364;
+  --dsw-alias-label-primary: #2a1508;
+  --dsw-alias-label-secondary: #46250f;
+  --dsw-alias-label-tertiary: #633a1c;
+  --dsw-alias-label-caption: #633a1c;
+  --dsw-alias-bg-layer-1: rgb(42 21 8 / .05);
+  --dsw-alias-bg-layer-2: rgb(42 21 8 / .08);
+  --dsw-alias-fill-secondary: rgb(42 21 8 / .10);
+  --dsw-alias-interactive-bg-hover: rgb(42 21 8 / .12);
+  --dsw-alias-border-l1: rgb(42 21 8 / .12);
+  --dsw-alias-border-l2: rgb(42 21 8 / .18);
+  --dsw-alias-border-l3: rgb(42 21 8 / .24);
+}
+/* The slot host uses display: contents; the sidebar root inside it must not
+   paint a second, darker fill over the paper. */
+html.uak-liquid [data-slot="sidebar"], html.uak-liquid [data-slot="sidebar"] > * {
+  background-color: transparent !important;
+  border-color: rgb(42 21 8 / .16) !important;
 }
 /* L2 composer card: the real container is the composer seat's card. */
 html.uak-liquid [data-composer-card], html.uak-liquid [data-uak-glass-card],
@@ -1526,7 +1556,15 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
             // Fixed once for every configuration: the monthly card's height is
             // no longer user-configurable.
             root.style.setProperty("--uak-stats-height", `${UAK_STATS_HEIGHT}px`);
-            if (!cfg.imageUrl) {
+            // Display switches. "液态玻璃" off restores DSH's own palette and
+            // drops the wallpaper with it; "背景图片" off keeps the glass but
+            // paints it over an opaque base, exactly like the no-image state.
+            if (cfg.liquidGlass === false) {
+                uakClearAppearance(root);
+                root.classList.remove("uak-no-blur");
+                return;
+            }
+            if (cfg.backgroundImage === false || !cfg.imageUrl) {
                 uakClearAppearance(root);
                 root.classList.add("uak-liquid", "uak-no-blur");
                 root.style.setProperty("--uak-bg-alpha", "1");
@@ -1683,6 +1721,17 @@ const UAK_SETTINGS_CSS = `
 .uak-chip:hover { background: rgb(127 160 230 / 30%); color: var(--dsw-alias-label-primary); }
 /* Selected: fixed blue with white text keeps contrast in both themes. */
 .uak-chip[data-active="true"] { background: #2f6fe0; border-color: #2f6fe0; color: #ffffff; font-weight: 600; }
+.uak-setting-switches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 24px; }
+.uak-setting-switch { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 0; cursor: pointer; }
+.uak-setting-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.uak-setting-switch-track { position: relative; flex: none; width: 36px; height: 20px; border-radius: 10px; background: rgb(127 160 230 / 28%); border: 1px solid rgb(127 160 230 / 46%); transition: background .15s ease; }
+.uak-setting-switch-thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--dsw-alias-label-primary); transition: transform .15s ease; }
+.uak-setting-switch input:checked + .uak-setting-switch-track { background: #2f6fe0; border-color: #2f6fe0; }
+.uak-setting-switch input:checked + .uak-setting-switch-track .uak-setting-switch-thumb { background: #ffffff; transform: translateX(16px); }
+.uak-setting-switch input:focus-visible + .uak-setting-switch-track { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
+.uak-setting-switch-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.uak-setting-switch-text strong { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 500; }
+.uak-setting-switch-text span { color: var(--dsw-alias-label-primary); opacity: .78; font-size: 11px; line-height: 15px; }
 .uak-setting-sliders { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; }
 .uak-setting-slider { display: grid; grid-template-columns: 100px minmax(80px,1fr) 50px; gap: 10px; align-items: center; min-height: 36px; font-size: 12px; color: var(--dsw-alias-label-primary); }
 .uak-setting-slider input { width: 100%; accent-color: #2f6fe0; }
@@ -3048,6 +3097,10 @@ const UAK_SETTINGS_CSS = `
                 // them out of view.
                 const heatFits = statsHeight - metricsHeight - footerHeight - 20 >= 40;
 
+                // "首页卡片": the monthly card only renders on the blank home
+                // screen, so the switch is honoured right before the tree.
+                if (settings.homeCard === false) return null;
+
                 return h("section", {
                     ref: panelRef,
                     className: "uak-stats",
@@ -3233,6 +3286,10 @@ function uakCreateSettingsPage() {
                     options.map(([id, text]) => h("button", { key: id, type: "button", className: "uak-chip", "data-active": value === id ? "true" : "false", "aria-pressed": value === id, onClick: () => onChange(id) }, text))));
             const UrlInput = ({ label, value, onChange }) => h("label", { className: "uak-setting-field" }, h("span", null, label), h("input", { type: "text", value, placeholder: "https://…", onChange: (event) => onChange(event.target.value) }));
             const Section = ({ title, children }) => h("section", { className: "uak-settings-section" }, h("h2", null, title), children);
+            const Switch = ({ label, checked, onChange, hint }) => h("label", { className: "uak-setting-switch" },
+                h("input", { type: "checkbox", checked: checked !== false, onChange: (event) => onChange(event.target.checked) }),
+                h("span", { className: "uak-setting-switch-track", "aria-hidden": "true" }, h("span", { className: "uak-setting-switch-thumb" })),
+                h("span", { className: "uak-setting-switch-text" }, h("strong", null, label), hint === undefined ? null : h("span", null, hint)));
             // Tier filter for the book catalog; labels mirror uakBookTier().
             const BOOK_TIERS = Object.freeze([
                 ["all", "全部"],
@@ -3281,6 +3338,11 @@ function uakCreateSettingsPage() {
                     : uakBookCatalog.filter((book) => book.tier === bookTier);
                 return h("div", { className: "uak-settings" },
                     h("p", { className: "uak-settings-intro" }, uakTr("图片壁纸、磨砂材质与月度书卷。外观设置实时保存。", "Image wallpaper, frosted materials, and monthly books. Appearance changes save live.")),
+                    h(Section, { title: uakTr("显示开关", "Display switches") },
+                        h("div", { className: "uak-setting-switches" },
+                            h(Switch, { label: uakTr("液态玻璃", "Liquid glass"), checked: draft.liquidGlass, onChange: (value) => update({ liquidGlass: value }), hint: uakTr("半透明磨砂界面；关闭后回到 DSH 原生不透明外观", "Translucent frosted surfaces; off restores the stock opaque look") }),
+                            h(Switch, { label: uakTr("首页卡片", "Home card"), checked: draft.homeCard, onChange: (value) => update({ homeCard: value }), hint: uakTr("新会话首页的月度书卷统计卡", "The monthly books card on the empty home screen") }),
+                            h(Switch, { label: uakTr("背景图片", "Background image"), checked: draft.backgroundImage, onChange: (value) => update({ backgroundImage: value }), hint: uakTr("关闭后保留纯色底，不再显示壁纸", "Off keeps a solid base instead of the wallpaper") }))),
                     h(Section, { title: uakTr("图片壁纸", "Image wallpaper") },
                         h(UrlInput, { label: uakTr("图片 URL", "Image URL"), value: draft.imageUrl, onChange: (value) => update({ imageUrl: value }) }),
                         h("div", { className: "uak-setting-actions" }, h("input", { ref: imageRef, hidden: true, type: "file", accept: "image/*", onChange: (event) => chooseImage(event.target.files?.[0]) }), h("button", { type: "button", className: "uak-chip", disabled: saving, onClick: () => imageRef.current?.click() }, uakTr("选择图片", "Choose image")), h("button", { type: "button", className: "uak-chip", onClick: () => update({ imageUrl: "" }) }, uakTr("清除背景", "Clear background"))),
@@ -3491,15 +3553,29 @@ function uakCreateSettingsPage() {
                 return true;
             };
             if (mount()) return cleanup;
-            // Two bounded retries replace the old body MutationObserver: the
-            // preload host is already present in practice, and a long-lived
-            // observer is unnecessary task-time work.
-            for (const delay of [120, 700]) {
-                timers.push(setTimeout(() => {
-                    if (mounted === undefined) mount();
-                }, delay));
+            // The Desktop preload creates the caption host only after the Web
+            // shell renders `[data-shell-overlay]`, which is later than this
+            // client entry. Two bounded delays (120/700 ms) used to miss that
+            // window on every boot, so the buttons never appeared at all. Wait
+            // for the host's first insertion instead of guessing a delay; the
+            // observer disconnects as soon as the mount succeeds.
+            let observer;
+            if (typeof MutationObserver === "function") {
+                observer = new MutationObserver(() => {
+                    if (mounted !== undefined || mount()) observer.disconnect();
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
             }
-            return cleanup;
+            // Safety valve: stop observing on a shell that never publishes the
+            // host (Web GUI in a browser has no caption menu at all).
+            timers.push(setTimeout(() => {
+                observer?.disconnect();
+                if (mounted === undefined) mount();
+            }, 15000));
+            return () => {
+                observer?.disconnect();
+                cleanup();
+            };
         }
         //#endregion
 

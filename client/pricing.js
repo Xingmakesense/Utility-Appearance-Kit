@@ -156,6 +156,9 @@
 .dsh-uak-peakTip {
     position: fixed;
     z-index: 10001;
+    /* Requested: the expand popover sits at one third of its previous
+       (fully opaque) weight so it reads as a hint over the content. */
+    opacity: .33;
     width: max-content;
     max-width: 220px;
     padding: 7px 10px;

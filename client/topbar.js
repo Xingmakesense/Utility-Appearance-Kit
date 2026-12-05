@@ -152,14 +152,28 @@
                 return true;
             };
             if (mount()) return cleanup;
-            // Two bounded retries replace the old body MutationObserver: the
-            // preload host is already present in practice, and a long-lived
-            // observer is unnecessary task-time work.
-            for (const delay of [120, 700]) {
-                timers.push(setTimeout(() => {
-                    if (mounted === undefined) mount();
-                }, delay));
+            // The Desktop preload creates the caption host only after the Web
+            // shell renders `[data-shell-overlay]`, which is later than this
+            // client entry. Two bounded delays (120/700 ms) used to miss that
+            // window on every boot, so the buttons never appeared at all. Wait
+            // for the host's first insertion instead of guessing a delay; the
+            // observer disconnects as soon as the mount succeeds.
+            let observer;
+            if (typeof MutationObserver === "function") {
+                observer = new MutationObserver(() => {
+                    if (mounted !== undefined || mount()) observer.disconnect();
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
             }
-            return cleanup;
+            // Safety valve: stop observing on a shell that never publishes the
+            // host (Web GUI in a browser has no caption menu at all).
+            timers.push(setTimeout(() => {
+                observer?.disconnect();
+                if (mounted === undefined) mount();
+            }, 15000));
+            return () => {
+                observer?.disconnect();
+                cleanup();
+            };
         }
 

@@ -289,6 +289,10 @@
                 // them out of view.
                 const heatFits = statsHeight - metricsHeight - footerHeight - 20 >= 40;
 
+                // "首页卡片": the monthly card only renders on the blank home
+                // screen, so the switch is honoured right before the tree.
+                if (settings.homeCard === false) return null;
+
                 return h("section", {
                     ref: panelRef,
                     className: "uak-stats",

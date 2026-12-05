@@ -9,6 +9,10 @@
                     options.map(([id, text]) => h("button", { key: id, type: "button", className: "uak-chip", "data-active": value === id ? "true" : "false", "aria-pressed": value === id, onClick: () => onChange(id) }, text))));
             const UrlInput = ({ label, value, onChange }) => h("label", { className: "uak-setting-field" }, h("span", null, label), h("input", { type: "text", value, placeholder: "https://…", onChange: (event) => onChange(event.target.value) }));
             const Section = ({ title, children }) => h("section", { className: "uak-settings-section" }, h("h2", null, title), children);
+            const Switch = ({ label, checked, onChange, hint }) => h("label", { className: "uak-setting-switch" },
+                h("input", { type: "checkbox", checked: checked !== false, onChange: (event) => onChange(event.target.checked) }),
+                h("span", { className: "uak-setting-switch-track", "aria-hidden": "true" }, h("span", { className: "uak-setting-switch-thumb" })),
+                h("span", { className: "uak-setting-switch-text" }, h("strong", null, label), hint === undefined ? null : h("span", null, hint)));
             // Tier filter for the book catalog; labels mirror uakBookTier().
             const BOOK_TIERS = Object.freeze([
                 ["all", "全部"],
@@ -57,6 +61,11 @@
                     : uakBookCatalog.filter((book) => book.tier === bookTier);
                 return h("div", { className: "uak-settings" },
                     h("p", { className: "uak-settings-intro" }, uakTr("图片壁纸、磨砂材质与月度书卷。外观设置实时保存。", "Image wallpaper, frosted materials, and monthly books. Appearance changes save live.")),
+                    h(Section, { title: uakTr("显示开关", "Display switches") },
+                        h("div", { className: "uak-setting-switches" },
+                            h(Switch, { label: uakTr("液态玻璃", "Liquid glass"), checked: draft.liquidGlass, onChange: (value) => update({ liquidGlass: value }), hint: uakTr("半透明磨砂界面；关闭后回到 DSH 原生不透明外观", "Translucent frosted surfaces; off restores the stock opaque look") }),
+                            h(Switch, { label: uakTr("首页卡片", "Home card"), checked: draft.homeCard, onChange: (value) => update({ homeCard: value }), hint: uakTr("新会话首页的月度书卷统计卡", "The monthly books card on the empty home screen") }),
+                            h(Switch, { label: uakTr("背景图片", "Background image"), checked: draft.backgroundImage, onChange: (value) => update({ backgroundImage: value }), hint: uakTr("关闭后保留纯色底，不再显示壁纸", "Off keeps a solid base instead of the wallpaper") }))),
                     h(Section, { title: uakTr("图片壁纸", "Image wallpaper") },
                         h(UrlInput, { label: uakTr("图片 URL", "Image URL"), value: draft.imageUrl, onChange: (value) => update({ imageUrl: value }) }),
                         h("div", { className: "uak-setting-actions" }, h("input", { ref: imageRef, hidden: true, type: "file", accept: "image/*", onChange: (event) => chooseImage(event.target.files?.[0]) }), h("button", { type: "button", className: "uak-chip", disabled: saving, onClick: () => imageRef.current?.click() }, uakTr("选择图片", "Choose image")), h("button", { type: "button", className: "uak-chip", onClick: () => update({ imageUrl: "" }) }, uakTr("清除背景", "Clear background"))),

@@ -16,6 +16,17 @@
 .uak-chip:hover { background: rgb(127 160 230 / 30%); color: var(--dsw-alias-label-primary); }
 /* Selected: fixed blue with white text keeps contrast in both themes. */
 .uak-chip[data-active="true"] { background: #2f6fe0; border-color: #2f6fe0; color: #ffffff; font-weight: 600; }
+.uak-setting-switches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 24px; }
+.uak-setting-switch { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 0; cursor: pointer; }
+.uak-setting-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.uak-setting-switch-track { position: relative; flex: none; width: 36px; height: 20px; border-radius: 10px; background: rgb(127 160 230 / 28%); border: 1px solid rgb(127 160 230 / 46%); transition: background .15s ease; }
+.uak-setting-switch-thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--dsw-alias-label-primary); transition: transform .15s ease; }
+.uak-setting-switch input:checked + .uak-setting-switch-track { background: #2f6fe0; border-color: #2f6fe0; }
+.uak-setting-switch input:checked + .uak-setting-switch-track .uak-setting-switch-thumb { background: #ffffff; transform: translateX(16px); }
+.uak-setting-switch input:focus-visible + .uak-setting-switch-track { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
+.uak-setting-switch-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.uak-setting-switch-text strong { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 500; }
+.uak-setting-switch-text span { color: var(--dsw-alias-label-primary); opacity: .78; font-size: 11px; line-height: 15px; }
 .uak-setting-sliders { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; }
 .uak-setting-slider { display: grid; grid-template-columns: 100px minmax(80px,1fr) 50px; gap: 10px; align-items: center; min-height: 36px; font-size: 12px; color: var(--dsw-alias-label-primary); }
 .uak-setting-slider input { width: 100%; accent-color: #2f6fe0; }
