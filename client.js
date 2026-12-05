@@ -1207,6 +1207,7 @@ const UAK_SETTINGS_KEY = "utility-appearance-kit/settings";
         const UAK_STATS_HEIGHT = 360;
         const UAK_DEFAULTS = Object.freeze({
             liquidGlass: true, backgroundImage: true, homeCard: true,
+            panelColor: "#FAA364",
             imageUrl: "", imageMode: "cover", opacity: 0,
             brightness: 100,
             glassOpacity: 70, glassBlur: 18,
@@ -1227,6 +1228,10 @@ const UAK_SETTINGS_KEY = "utility-appearance-kit/settings";
                 liquidGlass: source.liquidGlass !== false,
                 backgroundImage: source.backgroundImage !== false,
                 homeCard: source.homeCard !== false,
+                // The right workbench paper; anything that is not #rrggbb falls
+                // back to the shipped warm accent.
+                panelColor: /^#[0-9a-f]{6}$/i.test(String(source.panelColor ?? ""))
+                    ? String(source.panelColor).toUpperCase() : "#FAA364",
                 imageUrl: uakMediaUrl(source.imageUrl),
                 imageMode: ["cover", "contain", "repeat"].includes(source.imageMode) ? source.imageMode : "cover",
                 opacity: uakClamp(source.opacity, 0, 100, 0),
@@ -1428,9 +1433,13 @@ html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
 }
 /* The right workbench column (better-sidebar's dock) is the one surface that
    gets an opaque paper: the file tree, tabs and diffs used to sit on top of
-   the wallpaper through the tinted glass and lost contrast. #FAA364 is a warm
-   mid-tone that keeps the same dark ink legible in both themes. The native
-   left sidebar above is deliberately left untouched.
+   the wallpaper through the tinted glass and lost contrast. The native left
+   sidebar above is deliberately left untouched.
+
+   The colour is user-set (设置 → 外观与月度书卷 → 底部颜色), so every ink and
+   border below reads a custom property computed in uakApplyAppearance: a light
+   paper gets dark ink, a dark paper gets light ink, and both themes stay
+   readable.
 
    Only tokens go on the panel box itself: it is an absolutely positioned
    layout container that keeps the width of its dock even while the dock is
@@ -1439,25 +1448,54 @@ html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
    with the drag but never came back. The paper is painted on the dock
    surfaces instead, which move and resize with the visible column. */
 html.uak-liquid [data-sidebar-right-panel] {
-  --dsw-specific-sidebar-fill: #FAA364;
-  --dsw-alias-bg-base: #FAA364;
-  --dsw-alias-bg-layer-1: #FAA364;
-  --dsw-alias-bg-layer-2: #f8b079;
-  --dsw-alias-bg-layer-3: #f6bd8c;
-  --dsw-alias-label-primary: #2a1508;
-  --dsw-alias-label-secondary: #46250f;
-  --dsw-alias-label-tertiary: #633a1c;
-  --dsw-alias-label-caption: #633a1c;
-  --dsw-alias-fill-secondary: rgb(42 21 8 / .10);
-  --dsw-alias-interactive-bg-hover: rgb(42 21 8 / .12);
-  --dsw-alias-border-l1: rgb(42 21 8 / .12);
-  --dsw-alias-border-l2: rgb(42 21 8 / .18);
-  --dsw-alias-border-l3: rgb(42 21 8 / .24);
+  --dsw-specific-sidebar-fill: var(--uak-paper, #FAA364);
+  --dsw-alias-label-primary: var(--uak-paper-ink, #2a1508);
+  --dsw-alias-label-secondary: var(--uak-paper-ink-2, #46250f);
+  --dsw-alias-label-tertiary: var(--uak-paper-ink-3, #633a1c);
+  --dsw-alias-label-caption: var(--uak-paper-ink-3, #633a1c);
+  /* Cards, inputs and menus that sit on the paper stay translucent glass: the
+     veils are warm whites (or blacks on a dark paper), never an opaque fill. */
+  --dsw-alias-bg-base: transparent;
+  --dsw-alias-bg-layer-1: var(--uak-paper-veil, rgb(255 255 255 / .16));
+  --dsw-alias-bg-layer-2: var(--uak-paper-veil-2, rgb(255 255 255 / .24));
+  --dsw-alias-bg-layer-3: var(--uak-paper-veil-3, rgb(255 255 255 / .32));
+  --dsw-alias-fill-secondary: var(--uak-paper-fill, rgb(42 21 8 / .10));
+  --dsw-alias-interactive-bg-hover: var(--uak-paper-hover, rgb(42 21 8 / .12));
+  --dsw-alias-border-l1: var(--uak-paper-border, rgb(42 21 8 / .12));
+  --dsw-alias-border-l2: var(--uak-paper-border, rgb(42 21 8 / .18));
+  --dsw-alias-border-l3: var(--uak-paper-border, rgb(42 21 8 / .24));
 }
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"],
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-empty],
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] {
-  background-color: #FAA364 !important;
+  background-color: var(--uak-paper, #FAA364) !important;
+}
+/* Frosted glass on top of the paper: blur what is behind, keep the tint thin. */
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [class*='_card'],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [class*='_panelCard'],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] input[type="text"],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] textarea,
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [contenteditable="true"] {
+  background-color: var(--uak-paper-veil-2, rgb(255 255 255 / .24)) !important;
+  backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.08);
+  -webkit-backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.08);
+  border-color: var(--uak-paper-border, rgb(42 21 8 / .18)) !important;
+  color: var(--uak-paper-ink, #2a1508) !important;
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] ::placeholder {
+  color: var(--uak-paper-ink-3, #633a1c) !important;
+  opacity: 1;
+}
+/* Non-fullscreen dock budget: the workbench takes a little over a third of the
+   window so the conversation keeps a usable column, and its tab strip may wrap
+   onto a second row instead of clipping. Fullscreen keeps its own sizing. */
+html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) [data-dockkit-host="dock"] {
+  max-width: min(38vw, 620px);
+  min-width: 240px;
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 /* L2 composer card: the real container is the composer seat's card. */
 html.uak-liquid [data-composer-card], html.uak-liquid [data-uak-glass-card],
@@ -1511,6 +1549,41 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
 .uak-no-blur [data-slot="sidebar"], .uak-no-blur [class*='_sidebarCol'], .uak-no-blur [data-composer-card], .uak-no-blur [data-uak-glass-card], .uak-no-blur [class*='_composerSeat'] [class*='_card'], .uak-no-blur [role="dialog"], .uak-no-blur [role="menu"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 `;
+        // The right-panel paper is user-set (设置 → 底部颜色), so every derived
+        // ink/veil is computed from it: a light paper gets dark ink, a dark
+        // paper gets light ink. The values land as custom properties on <html>
+        // and the stylesheet above reads them with warm defaults.
+        function uakApplyPaperTokens(root, color) {
+            const match = /^#([0-9a-f]{6})$/i.exec(String(color ?? "").trim());
+            const value = (match === null ? "FAA364" : match[1]).toUpperCase();
+            const red = parseInt(value.slice(0, 2), 16);
+            const green = parseInt(value.slice(2, 4), 16);
+            const blue = parseInt(value.slice(4, 6), 16);
+            const light = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255 > 0.55;
+            const set = (name, next) => root.style.setProperty(name, next);
+            set("--uak-paper", "#" + value);
+            if (light) {
+                set("--uak-paper-ink", "#2a1508");
+                set("--uak-paper-ink-2", "rgb(42 21 8 / .78)");
+                set("--uak-paper-ink-3", "rgb(42 21 8 / .62)");
+                set("--uak-paper-veil", "rgb(255 255 255 / .16)");
+                set("--uak-paper-veil-2", "rgb(255 255 255 / .24)");
+                set("--uak-paper-veil-3", "rgb(255 255 255 / .32)");
+                set("--uak-paper-fill", "rgb(42 21 8 / .10)");
+                set("--uak-paper-hover", "rgb(42 21 8 / .12)");
+                set("--uak-paper-border", "rgb(42 21 8 / .18)");
+            } else {
+                set("--uak-paper-ink", "#f7f2ec");
+                set("--uak-paper-ink-2", "rgb(247 242 236 / .82)");
+                set("--uak-paper-ink-3", "rgb(247 242 236 / .66)");
+                set("--uak-paper-veil", "rgb(0 0 0 / .18)");
+                set("--uak-paper-veil-2", "rgb(0 0 0 / .26)");
+                set("--uak-paper-veil-3", "rgb(0 0 0 / .34)");
+                set("--uak-paper-fill", "rgb(0 0 0 / .16)");
+                set("--uak-paper-hover", "rgb(255 255 255 / .12)");
+                set("--uak-paper-border", "rgb(255 255 255 / .18)");
+            }
+        }
         let uakLastAppearance = null;
         let uakSkinNodes = null;
         let uakSkinStyleTag = null;
@@ -1569,6 +1642,7 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
             // Fixed once for every configuration: the monthly card's height is
             // no longer user-configurable.
             root.style.setProperty("--uak-stats-height", `${UAK_STATS_HEIGHT}px`);
+            uakApplyPaperTokens(root, cfg.panelColor);
             // Display switches. "液态玻璃" off restores DSH's own palette and
             // drops the wallpaper with it; "背景图片" off keeps the glass but
             // paints it over an opaque base, exactly like the no-image state.
@@ -1645,6 +1719,63 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                     node = node.parentElement;
                 }
             }
+        }
+        // The right workbench folds itself away when the home/guide pane is the
+        // only thing left, but never when the shell opened it on its own (that
+        // is the state the user asked to keep). "The user opened it" is tracked
+        // from clicks on the toggle, the tab strip or the panel itself.
+        function uakMountRightPanelAutoCollapse() {
+            if (typeof document === "undefined" || typeof MutationObserver !== "function") return () => {};
+            if (typeof document.addEventListener !== "function" || typeof document.querySelector !== "function") return () => {};
+            const HOME_LABELS = /^(首页|主页|指南|使用指南|新手引导|Home|Guide|Welcome)$/i;
+            let disposed = false;
+            let timer = null;
+            let userTouchedAt = 0;
+            let handled = false;
+            const markUser = (event) => {
+                const target = event.target;
+                if (!(target instanceof Element)) return;
+                if (target.closest("[data-sidebar-right-toggle], [data-dockkit-strip], [data-sidebar-right-panel]") !== null) {
+                    userTouchedAt = Date.now();
+                }
+            };
+            const homeOnly = (panel) => {
+                const panes = panel.querySelectorAll("[data-dockkit-pane]");
+                if (panes.length !== 1) return false;
+                if (panel.querySelector("[data-dsh-guide-grid]") !== null) return true;
+                const tabs = panes[0].querySelectorAll("[data-dockkit-tab]");
+                if (tabs.length !== 1) return false;
+                return HOME_LABELS.test((tabs[0].textContent || "").trim());
+            };
+            const evaluate = () => {
+                timer = null;
+                if (disposed) return;
+                const panel = document.querySelector("[data-sidebar-right-panel]");
+                if (!(panel instanceof HTMLElement)) return;
+                if (!panel.hasAttribute("data-sidebar-right-open")) { handled = false; return; }
+                if (handled) return;
+                // A shell-invoked panel stays open: only fold what a click opened.
+                if (Date.now() - userTouchedAt > 2000) return;
+                if (!homeOnly(panel)) return;
+                const toggle = document.querySelector("[data-sidebar-right-toggle]");
+                if (!(toggle instanceof HTMLElement)) return;
+                handled = true;
+                toggle.click();
+            };
+            const schedule = () => {
+                if (timer !== null) return;
+                timer = setTimeout(evaluate, 180);
+            };
+            document.addEventListener("pointerdown", markUser, true);
+            const observer = new MutationObserver(schedule);
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+            schedule();
+            return () => {
+                disposed = true;
+                if (timer !== null) clearTimeout(timer);
+                document.removeEventListener("pointerdown", markUser, true);
+                observer.disconnect();
+            };
         }
         function uakMountAppearance() {
             if (typeof document === "undefined") return () => {};
@@ -1734,17 +1865,51 @@ const UAK_SETTINGS_CSS = `
 .uak-chip:hover { background: rgb(127 160 230 / 30%); color: var(--dsw-alias-label-primary); }
 /* Selected: fixed blue with white text keeps contrast in both themes. */
 .uak-chip[data-active="true"] { background: #2f6fe0; border-color: #2f6fe0; color: #ffffff; font-weight: 600; }
-.uak-setting-switches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 24px; }
-.uak-setting-switch { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 0; cursor: pointer; }
+.uak-setting-switches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 28px; align-items: start; }
+.uak-setting-switch, .uak-setting-color {
+    display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 5px 10px 5px 8px;
+    border-radius: 10px; background: rgb(127 160 230 / 7%);
+    border: 1px solid transparent; transition: background .15s ease, border-color .15s ease;
+}
+.uak-setting-switch { cursor: pointer; }
+.uak-setting-switch:hover, .uak-setting-color:hover { background: rgb(127 160 230 / 14%); border-color: rgb(127 160 230 / 26%); }
+/* Switch: a soft inset track, a raised thumb, no harsh border. */
 .uak-setting-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.uak-setting-switch-track { position: relative; flex: none; width: 36px; height: 20px; border-radius: 10px; background: rgb(127 160 230 / 28%); border: 1px solid rgb(127 160 230 / 46%); transition: background .15s ease; }
-.uak-setting-switch-thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--dsw-alias-label-primary); transition: transform .15s ease; }
-.uak-setting-switch input:checked + .uak-setting-switch-track { background: #2f6fe0; border-color: #2f6fe0; }
-.uak-setting-switch input:checked + .uak-setting-switch-track .uak-setting-switch-thumb { background: #ffffff; transform: translateX(16px); }
-.uak-setting-switch input:focus-visible + .uak-setting-switch-track { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 2px; }
-.uak-setting-switch-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.uak-setting-switch-text strong { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 500; }
-.uak-setting-switch-text span { color: var(--dsw-alias-label-primary); opacity: .78; font-size: 11px; line-height: 15px; }
+.uak-setting-switch-track {
+    position: relative; flex: none; width: 40px; height: 22px; border-radius: 11px;
+    background: rgb(11 15 25 / 55%); box-shadow: inset 0 1px 2px rgb(0 0 0 / .35);
+    transition: background .18s ease, box-shadow .18s ease;
+}
+.uak-setting-switch-thumb {
+    position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+    background: #f7f9fc; box-shadow: 0 1px 3px rgb(0 0 0 / .45);
+    transition: transform .18s cubic-bezier(.3,.7,.4,1), background .18s ease;
+}
+.uak-setting-switch:hover .uak-setting-switch-thumb { transform: scale(1.05); }
+.uak-setting-switch input:checked + .uak-setting-switch-track {
+    background: linear-gradient(180deg, #4a86f7, #2f6fe0);
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / .25), 0 0 0 1px rgb(47 111 224 / .45);
+}
+.uak-setting-switch input:checked + .uak-setting-switch-track .uak-setting-switch-thumb { transform: translateX(18px); }
+.uak-setting-switch input:focus-visible + .uak-setting-switch-track { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 3px; }
+.uak-setting-switch-text, .uak-setting-color-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.uak-setting-switch-text strong, .uak-setting-color-text strong { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+.uak-setting-switch-text span, .uak-setting-color-text span { color: var(--dsw-alias-label-primary); opacity: .72; font-size: 11px; line-height: 15px; }
+/* Colour field: swatch + hex input share one pill so it matches the switches. */
+.uak-setting-color { cursor: text; }
+.uak-setting-color-box {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none;
+    padding: 4px 10px 4px 6px; border-radius: 8px;
+    background: rgb(11 15 25 / 55%); box-shadow: inset 0 1px 2px rgb(0 0 0 / .35);
+    border: 1px solid rgb(127 160 230 / 22%);
+}
+.uak-setting-color-swatch { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(255 255 255 / .35) inset, 0 1px 2px rgb(0 0 0 / .4); flex: none; }
+.uak-setting-color input {
+    width: 78px; min-width: 0; padding: 0; border: 0; background: transparent;
+    color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; letter-spacing: .04em;
+    text-transform: uppercase; outline: none;
+}
+.uak-setting-color-box:focus-within { border-color: #2f6fe0; box-shadow: inset 0 1px 2px rgb(0 0 0 / .35), 0 0 0 2px rgb(47 111 224 / 35%); }
 .uak-setting-sliders { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; }
 .uak-setting-slider { display: grid; grid-template-columns: 100px minmax(80px,1fr) 50px; gap: 10px; align-items: center; min-height: 36px; font-size: 12px; color: var(--dsw-alias-label-primary); }
 .uak-setting-slider input { width: 100%; accent-color: #2f6fe0; }
@@ -3303,6 +3468,33 @@ function uakCreateSettingsPage() {
                 h("input", { type: "checkbox", checked: checked !== false, onChange: (event) => onChange(event.target.checked) }),
                 h("span", { className: "uak-setting-switch-track", "aria-hidden": "true" }, h("span", { className: "uak-setting-switch-thumb" })),
                 h("span", { className: "uak-setting-switch-text" }, h("strong", null, label), hint === undefined ? null : h("span", null, hint)));
+            // Colour field: the draft is local so a half-typed value never reaches
+            // the store; only #rrggbb commits, anything else snaps back.
+            const ColorField = ({ label, value, onChange, hint }) => {
+                const [text, setText] = react.useState(value);
+                react.useEffect(() => { setText(value); }, [value]);
+                const commit = () => {
+                    const next = String(text ?? "").trim().toUpperCase();
+                    if (/^#[0-9A-F]{6}$/.test(next)) {
+                        if (next !== value) onChange(next);
+                        setText(next);
+                    } else {
+                        setText(value);
+                    }
+                };
+                const valid = /^#[0-9a-f]{6}$/i.test(String(text ?? ""));
+                return h("div", { className: "uak-setting-color" },
+                    h("span", { className: "uak-setting-color-text" },
+                        h("strong", null, label), hint === undefined ? null : h("span", null, hint)),
+                    h("span", { className: "uak-setting-color-box" },
+                        h("span", { className: "uak-setting-color-swatch", style: { background: valid ? text : "#FAA364" }, "aria-hidden": "true" }),
+                        h("input", {
+                            type: "text", value: text, spellCheck: false, maxLength: 7, "aria-label": label,
+                            onChange: (event) => setText(event.target.value),
+                            onBlur: commit,
+                            onKeyDown: (event) => { if (event.key === "Enter") { event.preventDefault(); commit(); } }
+                        })));
+            };
             // Tier filter for the book catalog; labels mirror uakBookTier().
             const BOOK_TIERS = Object.freeze([
                 ["all", "全部"],
@@ -3355,7 +3547,8 @@ function uakCreateSettingsPage() {
                         h("div", { className: "uak-setting-switches" },
                             h(Switch, { label: uakTr("液态玻璃", "Liquid glass"), checked: draft.liquidGlass, onChange: (value) => update({ liquidGlass: value }), hint: uakTr("半透明磨砂界面；关闭后回到 DSH 原生不透明外观", "Translucent frosted surfaces; off restores the stock opaque look") }),
                             h(Switch, { label: uakTr("首页卡片", "Home card"), checked: draft.homeCard, onChange: (value) => update({ homeCard: value }), hint: uakTr("新会话首页的月度书卷统计卡", "The monthly books card on the empty home screen") }),
-                            h(Switch, { label: uakTr("背景图片", "Background image"), checked: draft.backgroundImage, onChange: (value) => update({ backgroundImage: value }), hint: uakTr("关闭后保留纯色底，不再显示壁纸", "Off keeps a solid base instead of the wallpaper") }))),
+                            h(Switch, { label: uakTr("背景图片", "Background image"), checked: draft.backgroundImage, onChange: (value) => update({ backgroundImage: value }), hint: uakTr("关闭后保留纯色底，不再显示壁纸", "Off keeps a solid base instead of the wallpaper") }),
+                            h(ColorField, { label: uakTr("底部颜色", "Panel colour"), value: draft.panelColor, onChange: (value) => update({ panelColor: value }), hint: uakTr("右侧栏底色，#rrggbb", "Right workbench paper, #rrggbb") }))),
                     h(Section, { title: uakTr("图片壁纸", "Image wallpaper") },
                         h(UrlInput, { label: uakTr("图片 URL", "Image URL"), value: draft.imageUrl, onChange: (value) => update({ imageUrl: value }) }),
                         h("div", { className: "uak-setting-actions" }, h("input", { ref: imageRef, hidden: true, type: "file", accept: "image/*", onChange: (event) => chooseImage(event.target.files?.[0]) }), h("button", { type: "button", className: "uak-chip", disabled: saving, onClick: () => imageRef.current?.click() }, uakTr("选择图片", "Choose image")), h("button", { type: "button", className: "uak-chip", onClick: () => update({ imageUrl: "" }) }, uakTr("清除背景", "Clear background"))),
@@ -3711,6 +3904,10 @@ const DIRECTORY_SERVICES = ["remote", "remote.session"];
                 if (typeof ctx.effect === "function") ctx.effect(() => uakMountUiLocale(ctx));
                 else uakMountUiLocale(ctx);
             } catch (error) { console.warn("[utility-appearance-kit] locale bridge unavailable:", error); }
+            try {
+                if (typeof ctx.effect === "function") ctx.effect(() => uakMountRightPanelAutoCollapse());
+                else uakMountRightPanelAutoCollapse();
+            } catch (error) { console.warn("[utility-appearance-kit] right-panel auto-collapse skipped:", error); }
             try { uakMountSettings(ctx); } catch (error) { console.warn("[utility-appearance-kit] settings unavailable:", error); }
             try {
                 if (typeof ctx.effect === "function") ctx.effect(() => uakRegisterUsagePanel(ctx, uakSettingsStore));

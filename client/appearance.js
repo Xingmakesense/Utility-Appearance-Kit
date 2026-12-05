@@ -16,9 +16,13 @@ html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
 }
 /* The right workbench column (better-sidebar's dock) is the one surface that
    gets an opaque paper: the file tree, tabs and diffs used to sit on top of
-   the wallpaper through the tinted glass and lost contrast. #FAA364 is a warm
-   mid-tone that keeps the same dark ink legible in both themes. The native
-   left sidebar above is deliberately left untouched.
+   the wallpaper through the tinted glass and lost contrast. The native left
+   sidebar above is deliberately left untouched.
+
+   The colour is user-set (设置 → 外观与月度书卷 → 底部颜色), so every ink and
+   border below reads a custom property computed in uakApplyAppearance: a light
+   paper gets dark ink, a dark paper gets light ink, and both themes stay
+   readable.
 
    Only tokens go on the panel box itself: it is an absolutely positioned
    layout container that keeps the width of its dock even while the dock is
@@ -27,25 +31,54 @@ html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
    with the drag but never came back. The paper is painted on the dock
    surfaces instead, which move and resize with the visible column. */
 html.uak-liquid [data-sidebar-right-panel] {
-  --dsw-specific-sidebar-fill: #FAA364;
-  --dsw-alias-bg-base: #FAA364;
-  --dsw-alias-bg-layer-1: #FAA364;
-  --dsw-alias-bg-layer-2: #f8b079;
-  --dsw-alias-bg-layer-3: #f6bd8c;
-  --dsw-alias-label-primary: #2a1508;
-  --dsw-alias-label-secondary: #46250f;
-  --dsw-alias-label-tertiary: #633a1c;
-  --dsw-alias-label-caption: #633a1c;
-  --dsw-alias-fill-secondary: rgb(42 21 8 / .10);
-  --dsw-alias-interactive-bg-hover: rgb(42 21 8 / .12);
-  --dsw-alias-border-l1: rgb(42 21 8 / .12);
-  --dsw-alias-border-l2: rgb(42 21 8 / .18);
-  --dsw-alias-border-l3: rgb(42 21 8 / .24);
+  --dsw-specific-sidebar-fill: var(--uak-paper, #FAA364);
+  --dsw-alias-label-primary: var(--uak-paper-ink, #2a1508);
+  --dsw-alias-label-secondary: var(--uak-paper-ink-2, #46250f);
+  --dsw-alias-label-tertiary: var(--uak-paper-ink-3, #633a1c);
+  --dsw-alias-label-caption: var(--uak-paper-ink-3, #633a1c);
+  /* Cards, inputs and menus that sit on the paper stay translucent glass: the
+     veils are warm whites (or blacks on a dark paper), never an opaque fill. */
+  --dsw-alias-bg-base: transparent;
+  --dsw-alias-bg-layer-1: var(--uak-paper-veil, rgb(255 255 255 / .16));
+  --dsw-alias-bg-layer-2: var(--uak-paper-veil-2, rgb(255 255 255 / .24));
+  --dsw-alias-bg-layer-3: var(--uak-paper-veil-3, rgb(255 255 255 / .32));
+  --dsw-alias-fill-secondary: var(--uak-paper-fill, rgb(42 21 8 / .10));
+  --dsw-alias-interactive-bg-hover: var(--uak-paper-hover, rgb(42 21 8 / .12));
+  --dsw-alias-border-l1: var(--uak-paper-border, rgb(42 21 8 / .12));
+  --dsw-alias-border-l2: var(--uak-paper-border, rgb(42 21 8 / .18));
+  --dsw-alias-border-l3: var(--uak-paper-border, rgb(42 21 8 / .24));
 }
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"],
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-empty],
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] {
-  background-color: #FAA364 !important;
+  background-color: var(--uak-paper, #FAA364) !important;
+}
+/* Frosted glass on top of the paper: blur what is behind, keep the tint thin. */
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [class*='_card'],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [class*='_panelCard'],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] input[type="text"],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] textarea,
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [contenteditable="true"] {
+  background-color: var(--uak-paper-veil-2, rgb(255 255 255 / .24)) !important;
+  backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.08);
+  -webkit-backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.08);
+  border-color: var(--uak-paper-border, rgb(42 21 8 / .18)) !important;
+  color: var(--uak-paper-ink, #2a1508) !important;
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] ::placeholder {
+  color: var(--uak-paper-ink-3, #633a1c) !important;
+  opacity: 1;
+}
+/* Non-fullscreen dock budget: the workbench takes a little over a third of the
+   window so the conversation keeps a usable column, and its tab strip may wrap
+   onto a second row instead of clipping. Fullscreen keeps its own sizing. */
+html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) [data-dockkit-host="dock"] {
+  max-width: min(38vw, 620px);
+  min-width: 240px;
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 /* L2 composer card: the real container is the composer seat's card. */
 html.uak-liquid [data-composer-card], html.uak-liquid [data-uak-glass-card],
@@ -99,6 +132,41 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
 .uak-no-blur [data-slot="sidebar"], .uak-no-blur [class*='_sidebarCol'], .uak-no-blur [data-composer-card], .uak-no-blur [data-uak-glass-card], .uak-no-blur [class*='_composerSeat'] [class*='_card'], .uak-no-blur [role="dialog"], .uak-no-blur [role="menu"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 `;
+        // The right-panel paper is user-set (设置 → 底部颜色), so every derived
+        // ink/veil is computed from it: a light paper gets dark ink, a dark
+        // paper gets light ink. The values land as custom properties on <html>
+        // and the stylesheet above reads them with warm defaults.
+        function uakApplyPaperTokens(root, color) {
+            const match = /^#([0-9a-f]{6})$/i.exec(String(color ?? "").trim());
+            const value = (match === null ? "FAA364" : match[1]).toUpperCase();
+            const red = parseInt(value.slice(0, 2), 16);
+            const green = parseInt(value.slice(2, 4), 16);
+            const blue = parseInt(value.slice(4, 6), 16);
+            const light = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255 > 0.55;
+            const set = (name, next) => root.style.setProperty(name, next);
+            set("--uak-paper", "#" + value);
+            if (light) {
+                set("--uak-paper-ink", "#2a1508");
+                set("--uak-paper-ink-2", "rgb(42 21 8 / .78)");
+                set("--uak-paper-ink-3", "rgb(42 21 8 / .62)");
+                set("--uak-paper-veil", "rgb(255 255 255 / .16)");
+                set("--uak-paper-veil-2", "rgb(255 255 255 / .24)");
+                set("--uak-paper-veil-3", "rgb(255 255 255 / .32)");
+                set("--uak-paper-fill", "rgb(42 21 8 / .10)");
+                set("--uak-paper-hover", "rgb(42 21 8 / .12)");
+                set("--uak-paper-border", "rgb(42 21 8 / .18)");
+            } else {
+                set("--uak-paper-ink", "#f7f2ec");
+                set("--uak-paper-ink-2", "rgb(247 242 236 / .82)");
+                set("--uak-paper-ink-3", "rgb(247 242 236 / .66)");
+                set("--uak-paper-veil", "rgb(0 0 0 / .18)");
+                set("--uak-paper-veil-2", "rgb(0 0 0 / .26)");
+                set("--uak-paper-veil-3", "rgb(0 0 0 / .34)");
+                set("--uak-paper-fill", "rgb(0 0 0 / .16)");
+                set("--uak-paper-hover", "rgb(255 255 255 / .12)");
+                set("--uak-paper-border", "rgb(255 255 255 / .18)");
+            }
+        }
         let uakLastAppearance = null;
         let uakSkinNodes = null;
         let uakSkinStyleTag = null;
@@ -157,6 +225,7 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
             // Fixed once for every configuration: the monthly card's height is
             // no longer user-configurable.
             root.style.setProperty("--uak-stats-height", `${UAK_STATS_HEIGHT}px`);
+            uakApplyPaperTokens(root, cfg.panelColor);
             // Display switches. "液态玻璃" off restores DSH's own palette and
             // drops the wallpaper with it; "背景图片" off keeps the glass but
             // paints it over an opaque base, exactly like the no-image state.
@@ -233,6 +302,63 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                     node = node.parentElement;
                 }
             }
+        }
+        // The right workbench folds itself away when the home/guide pane is the
+        // only thing left, but never when the shell opened it on its own (that
+        // is the state the user asked to keep). "The user opened it" is tracked
+        // from clicks on the toggle, the tab strip or the panel itself.
+        function uakMountRightPanelAutoCollapse() {
+            if (typeof document === "undefined" || typeof MutationObserver !== "function") return () => {};
+            if (typeof document.addEventListener !== "function" || typeof document.querySelector !== "function") return () => {};
+            const HOME_LABELS = /^(首页|主页|指南|使用指南|新手引导|Home|Guide|Welcome)$/i;
+            let disposed = false;
+            let timer = null;
+            let userTouchedAt = 0;
+            let handled = false;
+            const markUser = (event) => {
+                const target = event.target;
+                if (!(target instanceof Element)) return;
+                if (target.closest("[data-sidebar-right-toggle], [data-dockkit-strip], [data-sidebar-right-panel]") !== null) {
+                    userTouchedAt = Date.now();
+                }
+            };
+            const homeOnly = (panel) => {
+                const panes = panel.querySelectorAll("[data-dockkit-pane]");
+                if (panes.length !== 1) return false;
+                if (panel.querySelector("[data-dsh-guide-grid]") !== null) return true;
+                const tabs = panes[0].querySelectorAll("[data-dockkit-tab]");
+                if (tabs.length !== 1) return false;
+                return HOME_LABELS.test((tabs[0].textContent || "").trim());
+            };
+            const evaluate = () => {
+                timer = null;
+                if (disposed) return;
+                const panel = document.querySelector("[data-sidebar-right-panel]");
+                if (!(panel instanceof HTMLElement)) return;
+                if (!panel.hasAttribute("data-sidebar-right-open")) { handled = false; return; }
+                if (handled) return;
+                // A shell-invoked panel stays open: only fold what a click opened.
+                if (Date.now() - userTouchedAt > 2000) return;
+                if (!homeOnly(panel)) return;
+                const toggle = document.querySelector("[data-sidebar-right-toggle]");
+                if (!(toggle instanceof HTMLElement)) return;
+                handled = true;
+                toggle.click();
+            };
+            const schedule = () => {
+                if (timer !== null) return;
+                timer = setTimeout(evaluate, 180);
+            };
+            document.addEventListener("pointerdown", markUser, true);
+            const observer = new MutationObserver(schedule);
+            observer.observe(document.documentElement, { childList: true, subtree: true });
+            schedule();
+            return () => {
+                disposed = true;
+                if (timer !== null) clearTimeout(timer);
+                document.removeEventListener("pointerdown", markUser, true);
+                observer.disconnect();
+            };
         }
         function uakMountAppearance() {
             if (typeof document === "undefined") return () => {};

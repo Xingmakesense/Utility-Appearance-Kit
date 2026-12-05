@@ -13,6 +13,33 @@
                 h("input", { type: "checkbox", checked: checked !== false, onChange: (event) => onChange(event.target.checked) }),
                 h("span", { className: "uak-setting-switch-track", "aria-hidden": "true" }, h("span", { className: "uak-setting-switch-thumb" })),
                 h("span", { className: "uak-setting-switch-text" }, h("strong", null, label), hint === undefined ? null : h("span", null, hint)));
+            // Colour field: the draft is local so a half-typed value never reaches
+            // the store; only #rrggbb commits, anything else snaps back.
+            const ColorField = ({ label, value, onChange, hint }) => {
+                const [text, setText] = react.useState(value);
+                react.useEffect(() => { setText(value); }, [value]);
+                const commit = () => {
+                    const next = String(text ?? "").trim().toUpperCase();
+                    if (/^#[0-9A-F]{6}$/.test(next)) {
+                        if (next !== value) onChange(next);
+                        setText(next);
+                    } else {
+                        setText(value);
+                    }
+                };
+                const valid = /^#[0-9a-f]{6}$/i.test(String(text ?? ""));
+                return h("div", { className: "uak-setting-color" },
+                    h("span", { className: "uak-setting-color-text" },
+                        h("strong", null, label), hint === undefined ? null : h("span", null, hint)),
+                    h("span", { className: "uak-setting-color-box" },
+                        h("span", { className: "uak-setting-color-swatch", style: { background: valid ? text : "#FAA364" }, "aria-hidden": "true" }),
+                        h("input", {
+                            type: "text", value: text, spellCheck: false, maxLength: 7, "aria-label": label,
+                            onChange: (event) => setText(event.target.value),
+                            onBlur: commit,
+                            onKeyDown: (event) => { if (event.key === "Enter") { event.preventDefault(); commit(); } }
+                        })));
+            };
             // Tier filter for the book catalog; labels mirror uakBookTier().
             const BOOK_TIERS = Object.freeze([
                 ["all", "全部"],
@@ -65,7 +92,8 @@
                         h("div", { className: "uak-setting-switches" },
                             h(Switch, { label: uakTr("液态玻璃", "Liquid glass"), checked: draft.liquidGlass, onChange: (value) => update({ liquidGlass: value }), hint: uakTr("半透明磨砂界面；关闭后回到 DSH 原生不透明外观", "Translucent frosted surfaces; off restores the stock opaque look") }),
                             h(Switch, { label: uakTr("首页卡片", "Home card"), checked: draft.homeCard, onChange: (value) => update({ homeCard: value }), hint: uakTr("新会话首页的月度书卷统计卡", "The monthly books card on the empty home screen") }),
-                            h(Switch, { label: uakTr("背景图片", "Background image"), checked: draft.backgroundImage, onChange: (value) => update({ backgroundImage: value }), hint: uakTr("关闭后保留纯色底，不再显示壁纸", "Off keeps a solid base instead of the wallpaper") }))),
+                            h(Switch, { label: uakTr("背景图片", "Background image"), checked: draft.backgroundImage, onChange: (value) => update({ backgroundImage: value }), hint: uakTr("关闭后保留纯色底，不再显示壁纸", "Off keeps a solid base instead of the wallpaper") }),
+                            h(ColorField, { label: uakTr("底部颜色", "Panel colour"), value: draft.panelColor, onChange: (value) => update({ panelColor: value }), hint: uakTr("右侧栏底色，#rrggbb", "Right workbench paper, #rrggbb") }))),
                     h(Section, { title: uakTr("图片壁纸", "Image wallpaper") },
                         h(UrlInput, { label: uakTr("图片 URL", "Image URL"), value: draft.imageUrl, onChange: (value) => update({ imageUrl: value }) }),
                         h("div", { className: "uak-setting-actions" }, h("input", { ref: imageRef, hidden: true, type: "file", accept: "image/*", onChange: (event) => chooseImage(event.target.files?.[0]) }), h("button", { type: "button", className: "uak-chip", disabled: saving, onClick: () => imageRef.current?.click() }, uakTr("选择图片", "Choose image")), h("button", { type: "button", className: "uak-chip", onClick: () => update({ imageUrl: "" }) }, uakTr("清除背景", "Clear background"))),

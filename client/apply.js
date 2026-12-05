@@ -116,6 +116,10 @@
                 if (typeof ctx.effect === "function") ctx.effect(() => uakMountUiLocale(ctx));
                 else uakMountUiLocale(ctx);
             } catch (error) { console.warn("[utility-appearance-kit] locale bridge unavailable:", error); }
+            try {
+                if (typeof ctx.effect === "function") ctx.effect(() => uakMountRightPanelAutoCollapse());
+                else uakMountRightPanelAutoCollapse();
+            } catch (error) { console.warn("[utility-appearance-kit] right-panel auto-collapse skipped:", error); }
             try { uakMountSettings(ctx); } catch (error) { console.warn("[utility-appearance-kit] settings unavailable:", error); }
             try {
                 if (typeof ctx.effect === "function") ctx.effect(() => uakRegisterUsagePanel(ctx, uakSettingsStore));
