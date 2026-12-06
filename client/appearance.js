@@ -66,8 +66,20 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-tab] {
   border-radius: 8px;
 }
-/* Width is the shell's own inline style; this plugin no longer touches it.
+/* Non-fullscreen cap only: the column may never grow past this share of the
+   window, but the shell keeps owning the real width and its drag. The cap sits
+   on the panel (not on the dock) so the frosted sheet still fills the column,
+   and it is a max, never a min — shrinking must stay possible. The dock is
+   forced to fill the panel so a capped column never leaves a right-hand gap.
    The tab strip may still wrap onto a second row instead of clipping. */
+html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  max-width: 34vw;
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"] {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
   flex-wrap: wrap;
   row-gap: 4px;
