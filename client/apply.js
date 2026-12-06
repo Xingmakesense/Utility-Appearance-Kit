@@ -120,6 +120,10 @@
                 if (typeof ctx.effect === "function") ctx.effect(() => uakMountRightPanelAutoCollapse());
                 else uakMountRightPanelAutoCollapse();
             } catch (error) { console.warn("[utility-appearance-kit] right-panel auto-collapse skipped:", error); }
+            try {
+                if (typeof ctx.effect === "function") ctx.effect(() => uakMountRightPanelDragUncap());
+                else uakMountRightPanelDragUncap();
+            } catch (error) { console.warn("[utility-appearance-kit] right-panel drag uncap skipped:", error); }
             try { uakMountSettings(ctx); } catch (error) { console.warn("[utility-appearance-kit] settings unavailable:", error); }
             try {
                 if (typeof ctx.effect === "function") ctx.effect(() => uakRegisterUsagePanel(ctx, uakSettingsStore));

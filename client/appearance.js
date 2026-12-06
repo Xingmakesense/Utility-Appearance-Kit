@@ -75,6 +75,13 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-ta
 html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
   max-width: 32.8vw;
 }
+/* The cap only belongs to the button-triggered open. As soon as the user grabs
+   the resize edge the cap steps aside (the flag is set by
+   uakMountRightPanelDragUncap and cleared when the column closes), so a manual
+   drag may grow the column past the auto-open share. */
+html.uak-liquid [data-sidebar-right-panel][data-uak-panel-manual]:not([data-sidebar-right-panel="fullscreen"]) {
+  max-width: none;
+}
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"] {
   width: 100%;
   max-width: none;
@@ -328,6 +335,45 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                 disposed = true;
                 if (pending !== null) clearTimeout(pending);
                 document.removeEventListener("pointerdown", markUser, true);
+                observer.disconnect();
+            };
+        }
+        // The width cap (32.8vw) is only meant for the column that a button opens
+        // on its own. A pointer down on the column's resize edge marks it as
+        // "manually sized", which lifts the cap in CSS; closing the column clears
+        // the mark so the next automatic open is capped again.
+        function uakMountRightPanelDragUncap() {
+            if (typeof document === "undefined" || typeof MutationObserver !== "function") return () => {};
+            if (typeof document.addEventListener !== "function" || typeof document.querySelector !== "function") return () => {};
+            const MANUAL = "data-uak-panel-manual";
+            const panelOf = () => {
+                const panel = document.querySelector("[data-sidebar-right-panel]");
+                return panel instanceof HTMLElement ? panel : null;
+            };
+            const markManual = (event) => {
+                const panel = panelOf();
+                if (panel === null) return;
+                const rect = panel.getBoundingClientRect();
+                if (rect.width <= 0) return;
+                // The resize handle sits on (or just outside) the column's left
+                // edge; 18px of slack keeps the grab reliable without needing to
+                // know the shell's divider element.
+                if (event.clientX < rect.left - 18 || event.clientX > rect.left + 18) return;
+                panel.setAttribute(MANUAL, "1");
+            };
+            document.addEventListener("pointerdown", markManual, true);
+            const observer = new MutationObserver(() => {
+                const panel = panelOf();
+                if (panel === null) return;
+                if (!panel.hasAttribute("data-sidebar-right-open")) panel.removeAttribute(MANUAL);
+            });
+            observer.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ["data-sidebar-right-open"],
+                subtree: true
+            });
+            return () => {
+                document.removeEventListener("pointerdown", markManual, true);
                 observer.disconnect();
             };
         }
