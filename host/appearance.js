@@ -30,8 +30,6 @@ export function sanitizeAppearance(raw) {
         liquidGlass: value.liquidGlass !== false,
         backgroundImage: value.backgroundImage !== false,
         homeCard: value.homeCard !== false,
-        panelColor: /^#[0-9a-f]{6}$/i.test(String(value.panelColor ?? ""))
-            ? String(value.panelColor).toUpperCase() : "#FFFFFF",
         imageUrl: mediaUrl(value.imageUrl),
         imageMode: ["cover", "contain", "repeat"].includes(value.imageMode) ? value.imageMode : "cover",
         opacity: clamp(value.opacity, 0, 100, 0),

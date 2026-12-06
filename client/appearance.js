@@ -19,10 +19,8 @@ html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
    the wallpaper through the tinted glass and lost contrast. The native left
    sidebar above is deliberately left untouched.
 
-   The colour is user-set (设置 → 外观与月度书卷 → 底部颜色), so every ink and
-   border below reads a custom property computed in uakApplyAppearance: a light
-   paper gets dark ink, a dark paper gets light ink, and both themes stay
-   readable.
+   There is no coloured base: the whole column is a clear frosted sheet, with
+   light ink so it stays readable over the blurred wallpaper in either theme.
 
    Only tokens go on the panel box itself: it is an absolutely positioned
    layout container that keeps the width of its dock even while the dock is
@@ -59,40 +57,17 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-empty] {
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] {
   background-color: transparent !important;
 }
-/* The opaque colour lives on the title bar only; everything below it is the
-   sheet, with light ink on the glass and dark ink on the coloured bar. */
+/* No coloured base anywhere: the whole column, title bar included, is the one
+   frosted sheet. The bar only keeps a hairline divider and its wrap behaviour. */
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
-  background-color: var(--uak-paper, #ffffff) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-bottom: 1px solid rgb(0 0 0 / .18);
-  --dsw-alias-label-primary: var(--uak-paper-ink, #2a1508);
-  --dsw-alias-label-secondary: var(--uak-paper-ink-2, #46250f);
-  --dsw-alias-label-tertiary: var(--uak-paper-ink-3, #633a1c);
-  --dsw-alias-label-caption: var(--uak-paper-ink-3, #633a1c);
-  --dsw-alias-bg-layer-2: rgb(0 0 0 / .06);
-  --dsw-alias-bg-layer-3: rgb(0 0 0 / .10);
-  --dsw-alias-fill-secondary: rgb(0 0 0 / .08);
-  --dsw-alias-interactive-bg-hover: rgb(0 0 0 / .10);
+  background-color: transparent !important;
+  border-bottom: 1px solid rgb(255 255 255 / .12);
 }
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-tab] {
   border-radius: 8px;
-  color: var(--uak-paper-ink, #2a1508) !important;
 }
-/* The panel's width is an inline style written by the shell store, so a
-   stylesheet width cannot move it — and capping the dock only shrank the
-   frosted sheet inside a still-wide panel, which is why dragging looked like it
-   did nothing. min-width does win over the inline width: it sets a wide default
-   (twice the 2.9.1 budget, pure viewport ratio), and the dock fills 100% of it
-   so the sheet grows with the panel. The tab strip may wrap onto a second row. */
-html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
-  min-width: calc(38vw * 5 / 3);
-}
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"] {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-}
+/* Width is the shell's own inline style; this plugin no longer touches it.
+   The tab strip may still wrap onto a second row instead of clipping. */
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
   flex-wrap: wrap;
   row-gap: 4px;
@@ -149,45 +124,6 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
 .uak-no-blur [data-slot="sidebar"], .uak-no-blur [class*='_sidebarCol'], .uak-no-blur [data-composer-card], .uak-no-blur [data-uak-glass-card], .uak-no-blur [class*='_composerSeat'] [class*='_card'], .uak-no-blur [role="dialog"], .uak-no-blur [role="menu"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 
 `;
-        // The right-panel paper is user-set (设置 → 底部颜色), so every derived
-        // ink/veil is computed from it: a light paper gets dark ink, a dark
-        // paper gets light ink. The values land as custom properties on <html>
-        // and the stylesheet above reads them with warm defaults.
-        function uakApplyPaperTokens(root, color) {
-            const match = /^#([0-9a-f]{6})$/i.exec(String(color ?? "").trim());
-            const value = (match === null ? "FFFFFF" : match[1]).toUpperCase();
-            const red = parseInt(value.slice(0, 2), 16);
-            const green = parseInt(value.slice(2, 4), 16);
-            const blue = parseInt(value.slice(4, 6), 16);
-            const light = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255 > 0.55;
-            const set = (name, next) => root.style.setProperty(name, next);
-            set("--uak-paper", "#" + value);
-            if (light) {
-                // Light paper: dark smoked glass for the components, one light
-                // frosted strip for the header, dark ink everywhere.
-                set("--uak-paper-ink", "#2a1508");
-                set("--uak-paper-ink-2", "rgb(42 21 8 / .78)");
-                set("--uak-paper-ink-3", "rgb(42 21 8 / .62)");
-                set("--uak-paper-veil", "rgb(24 18 12 / .16)");
-                set("--uak-paper-veil-2", "rgb(24 18 12 / .24)");
-                set("--uak-paper-veil-3", "rgb(24 18 12 / .32)");
-                set("--uak-paper-strip", "rgb(255 255 255 / .18)");
-                set("--uak-paper-fill", "rgb(42 21 8 / .10)");
-                set("--uak-paper-hover", "rgb(42 21 8 / .12)");
-                set("--uak-paper-border", "rgb(42 21 8 / .18)");
-            } else {
-                set("--uak-paper-ink", "#f7f2ec");
-                set("--uak-paper-ink-2", "rgb(247 242 236 / .82)");
-                set("--uak-paper-ink-3", "rgb(247 242 236 / .66)");
-                set("--uak-paper-veil", "rgb(255 255 255 / .14)");
-                set("--uak-paper-veil-2", "rgb(255 255 255 / .22)");
-                set("--uak-paper-veil-3", "rgb(255 255 255 / .30)");
-                set("--uak-paper-strip", "rgb(255 255 255 / .12)");
-                set("--uak-paper-fill", "rgb(255 255 255 / .14)");
-                set("--uak-paper-hover", "rgb(255 255 255 / .18)");
-                set("--uak-paper-border", "rgb(255 255 255 / .22)");
-            }
-        }
         let uakLastAppearance = null;
         let uakSkinNodes = null;
         let uakSkinStyleTag = null;
@@ -246,7 +182,6 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
             // Fixed once for every configuration: the monthly card's height is
             // no longer user-configurable.
             root.style.setProperty("--uak-stats-height", `${UAK_STATS_HEIGHT}px`);
-            uakApplyPaperTokens(root, cfg.panelColor);
             // Display switches. "液态玻璃" off restores DSH's own palette and
             // drops the wallpaper with it; "背景图片" off keeps the glass but
             // paints it over an opaque base, exactly like the no-image state.

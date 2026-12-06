@@ -17,13 +17,13 @@
 /* Selected: fixed blue with white text keeps contrast in both themes. */
 .uak-chip[data-active="true"] { background: #2f6fe0; border-color: #2f6fe0; color: #ffffff; font-weight: 600; }
 .uak-setting-switches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 28px; align-items: start; }
-.uak-setting-switch, .uak-setting-color {
+.uak-setting-switch {
     display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 5px 10px 5px 8px;
     border-radius: 10px; background: rgb(127 160 230 / 7%);
     border: 1px solid transparent; transition: background .15s ease, border-color .15s ease;
 }
 .uak-setting-switch { cursor: pointer; }
-.uak-setting-switch:hover, .uak-setting-color:hover { background: rgb(127 160 230 / 14%); border-color: rgb(127 160 230 / 26%); }
+.uak-setting-switch:hover { background: rgb(127 160 230 / 14%); border-color: rgb(127 160 230 / 26%); }
 /* Switch: a soft inset track, a raised thumb, no harsh border. */
 .uak-setting-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .uak-setting-switch-track {
@@ -43,24 +43,9 @@
 }
 .uak-setting-switch input:checked + .uak-setting-switch-track .uak-setting-switch-thumb { transform: translateX(18px); }
 .uak-setting-switch input:focus-visible + .uak-setting-switch-track { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 3px; }
-.uak-setting-switch-text, .uak-setting-color-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.uak-setting-switch-text strong, .uak-setting-color-text strong { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
-.uak-setting-switch-text span, .uak-setting-color-text span { color: var(--dsw-alias-label-primary); opacity: .72; font-size: 11px; line-height: 15px; }
-/* Colour field: swatch + hex input share one pill so it matches the switches. */
-.uak-setting-color { cursor: text; }
-.uak-setting-color-box {
-    margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none;
-    padding: 4px 10px 4px 6px; border-radius: 8px;
-    background: rgb(11 15 25 / 55%); box-shadow: inset 0 1px 2px rgb(0 0 0 / .35);
-    border: 1px solid rgb(127 160 230 / 22%);
-}
-.uak-setting-color-swatch { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(255 255 255 / .35) inset, 0 1px 2px rgb(0 0 0 / .4); flex: none; }
-.uak-setting-color input {
-    width: 78px; min-width: 0; padding: 0; border: 0; background: transparent;
-    color: var(--dsw-alias-label-primary); font: inherit; font-size: 12px; letter-spacing: .04em;
-    text-transform: uppercase; outline: none;
-}
-.uak-setting-color-box:focus-within { border-color: #2f6fe0; box-shadow: inset 0 1px 2px rgb(0 0 0 / .35), 0 0 0 2px rgb(47 111 224 / 35%); }
+.uak-setting-switch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.uak-setting-switch-text strong { color: var(--dsw-alias-label-primary); font-size: 13px; font-weight: 600; letter-spacing: .01em; }
+.uak-setting-switch-text span { color: var(--dsw-alias-label-primary); opacity: .72; font-size: 11px; line-height: 15px; }
 .uak-setting-sliders { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 24px; }
 .uak-setting-slider { display: grid; grid-template-columns: 100px minmax(80px,1fr) 50px; gap: 10px; align-items: center; min-height: 36px; font-size: 12px; color: var(--dsw-alias-label-primary); }
 .uak-setting-slider input { width: 100%; accent-color: #2f6fe0; }
