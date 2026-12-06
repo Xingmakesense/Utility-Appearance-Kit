@@ -35,7 +35,7 @@
         const UAK_STATS_HEIGHT = 360;
         const UAK_DEFAULTS = Object.freeze({
             liquidGlass: true, backgroundImage: true, homeCard: true,
-            panelColor: "#FAA364",
+            panelColor: "#FFFFFF",
             imageUrl: "", imageMode: "cover", opacity: 0,
             brightness: 100,
             glassOpacity: 70, glassBlur: 18,
@@ -59,7 +59,7 @@
                 // The right workbench paper; anything that is not #rrggbb falls
                 // back to the shipped warm accent.
                 panelColor: /^#[0-9a-f]{6}$/i.test(String(source.panelColor ?? ""))
-                    ? String(source.panelColor).toUpperCase() : "#FAA364",
+                    ? String(source.panelColor).toUpperCase() : "#FFFFFF",
                 imageUrl: uakMediaUrl(source.imageUrl),
                 imageMode: ["cover", "contain", "repeat"].includes(source.imageMode) ? source.imageMode : "cover",
                 opacity: uakClamp(source.opacity, 0, 100, 0),

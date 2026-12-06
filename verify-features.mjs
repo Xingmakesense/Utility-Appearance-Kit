@@ -179,10 +179,10 @@ assert.equal(defaults.glassBlur, 18);
 assert.equal(defaults.liquidGlass, true);
 assert.equal(defaults.homeCard, true);
 assert.equal(defaults.backgroundImage, true);
-assert.equal(defaults.panelColor, "#FAA364", "the workbench paper defaults to the warm accent");
+assert.equal(defaults.panelColor, "#FFFFFF", "the workbench title bar defaults to pure white");
 assert.equal(uakSanitizeSettings({ panelColor: "#00ff88" }).panelColor, "#00FF88",
     "a valid hex is accepted and normalised");
-assert.equal(uakSanitizeSettings({ panelColor: "red" }).panelColor, "#FAA364",
+assert.equal(uakSanitizeSettings({ panelColor: "red" }).panelColor, "#FFFFFF",
     "an invalid colour falls back instead of breaking the panel");
 assert.equal(uakSanitizeSettings({ liquidGlass: false, homeCard: false, backgroundImage: false }).liquidGlass, false,
     "an explicit false must survive sanitisation");

@@ -193,7 +193,7 @@
    whole element (opacity) also dimmed the countdown text and made it unreadable.
    The glass rule for [role="tooltip"] is (0,2,1), so this one is (0,3,1). */
 html.uak-liquid [role="tooltip"].dsh-uak-peakTip {
-    background-color: rgb(40 40 44 / calc(var(--uak-pop-alpha, .4) / 3)) !important;
+    background-color: rgb(40 40 44 / calc(var(--uak-pop-alpha, .4) / 6)) !important;
 }
 .dsh-uak-peakTip strong {
     display: block;

@@ -31,62 +31,66 @@ html.uak-liquid [data-slot="sidebar"], html.uak-liquid [class*='_sidebarCol'] {
    with the drag but never came back. The paper is painted on the dock
    surfaces instead, which move and resize with the visible column. */
 html.uak-liquid [data-sidebar-right-panel] {
-  --dsw-specific-sidebar-fill: var(--uak-paper, #FAA364);
+  /* The body of the workbench is one colourless frosted sheet: light ink over
+     the blurred backdrop, and no per-card fills (a card is part of the sheet,
+     not a plate of its own). */
+  --dsw-alias-label-primary: #f4f1ea;
+  --dsw-alias-label-secondary: rgb(244 241 234 / .82);
+  --dsw-alias-label-tertiary: rgb(244 241 234 / .64);
+  --dsw-alias-label-caption: rgb(244 241 234 / .64);
+  --dsw-alias-bg-base: transparent;
+  --dsw-alias-bg-layer-1: transparent;
+  --dsw-alias-bg-layer-2: transparent;
+  --dsw-alias-bg-layer-3: transparent;
+  --dsw-alias-fill-secondary: rgb(255 255 255 / .10);
+  --dsw-alias-interactive-bg-hover: rgb(255 255 255 / .14);
+  --dsw-alias-border-l1: rgb(255 255 255 / .10);
+  --dsw-alias-border-l2: rgb(255 255 255 / .16);
+  --dsw-alias-border-l3: rgb(255 255 255 / .22);
+}
+/* One sheet: the whole dock blurs what is behind it and stays uncoloured, so
+   the column stretches with the drag instead of showing fixed-size plates. */
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"],
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-empty] {
+  background-color: rgb(18 20 24 / .22) !important;
+  backdrop-filter: blur(calc(var(--uak-glass-blur, 18px) * 1.2)) saturate(.9) !important;
+  -webkit-backdrop-filter: blur(calc(var(--uak-glass-blur, 18px) * 1.2)) saturate(.9) !important;
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] {
+  background-color: transparent !important;
+}
+/* The opaque colour lives on the title bar only; everything below it is the
+   sheet, with light ink on the glass and dark ink on the coloured bar. */
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
+  background-color: var(--uak-paper, #ffffff) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid rgb(0 0 0 / .18);
   --dsw-alias-label-primary: var(--uak-paper-ink, #2a1508);
   --dsw-alias-label-secondary: var(--uak-paper-ink-2, #46250f);
   --dsw-alias-label-tertiary: var(--uak-paper-ink-3, #633a1c);
   --dsw-alias-label-caption: var(--uak-paper-ink-3, #633a1c);
-  /* Cards and inputs that sit on the paper are dark frosted glass: a thin
-     smoked veil + blur reads as one material with the paper instead of the
-     bright plate it used to become. The tab strip is the one light frosted
-     surface (see below), which keeps the header readable at a glance. */
-  --dsw-alias-bg-base: transparent;
-  --dsw-alias-bg-layer-1: var(--uak-paper-veil, rgb(24 18 12 / .16));
-  --dsw-alias-bg-layer-2: var(--uak-paper-veil-2, rgb(24 18 12 / .24));
-  --dsw-alias-bg-layer-3: var(--uak-paper-veil-3, rgb(24 18 12 / .32));
-  --dsw-alias-fill-secondary: var(--uak-paper-fill, rgb(42 21 8 / .10));
-  --dsw-alias-interactive-bg-hover: var(--uak-paper-hover, rgb(42 21 8 / .12));
-  --dsw-alias-border-l1: var(--uak-paper-border, rgb(42 21 8 / .12));
-  --dsw-alias-border-l2: var(--uak-paper-border, rgb(42 21 8 / .18));
-  --dsw-alias-border-l3: var(--uak-paper-border, rgb(42 21 8 / .24));
+  --dsw-alias-bg-layer-2: rgb(0 0 0 / .06);
+  --dsw-alias-bg-layer-3: rgb(0 0 0 / .10);
+  --dsw-alias-fill-secondary: rgb(0 0 0 / .08);
+  --dsw-alias-interactive-bg-hover: rgb(0 0 0 / .10);
 }
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"],
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-empty],
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] {
-  background-color: var(--uak-paper, #FAA364) !important;
-}
-/* Frosted glass on top of the paper: blur what is behind, keep the tint thin. */
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [class*='_card'],
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [class*='_panelCard'],
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] input[type="text"],
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] textarea,
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [contenteditable="true"] {
-  background-color: var(--uak-paper-veil-2, rgb(24 18 12 / .24)) !important;
-  backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.08);
-  -webkit-backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.08);
-  border-color: var(--uak-paper-border, rgb(42 21 8 / .18)) !important;
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-tab] {
+  border-radius: 8px;
   color: var(--uak-paper-ink, #2a1508) !important;
 }
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] ::placeholder {
-  color: var(--uak-paper-ink-3, #633a1c) !important;
-  opacity: 1;
-}
-/* Non-fullscreen dock budget: a pure viewport ratio (no fixed pixels), five
-   sixths of the previous 38vw, and the column is pinned to the right edge so a
-   narrowed dock never leaves a gap against the window frame. The tab strip may
-   wrap onto a second row instead of clipping; fullscreen keeps its own size. */
+/* Non-fullscreen dock budget: a pure viewport ratio (no fixed pixels), twice
+   the 2.9.1 width, pinned to the right edge so a narrowed dock never leaves a
+   gap against the window frame. The tab strip may wrap onto a second row
+   instead of clipping; fullscreen keeps its own size. */
 html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) [data-dockkit-host="dock"] {
-  max-width: calc(38vw * 5 / 6);
+  max-width: calc(38vw * 5 / 3);
   margin-left: auto;
   margin-right: 0;
 }
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
   flex-wrap: wrap;
   row-gap: 4px;
-  background-color: var(--uak-paper-strip, rgb(255 255 255 / .18)) !important;
-  backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.05);
-  -webkit-backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.05);
-  border-bottom: 1px solid var(--uak-paper-border, rgb(42 21 8 / .18));
 }
 /* L2 composer card: the real container is the composer seat's card. */
 html.uak-liquid [data-composer-card], html.uak-liquid [data-uak-glass-card],
@@ -146,7 +150,7 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
         // and the stylesheet above reads them with warm defaults.
         function uakApplyPaperTokens(root, color) {
             const match = /^#([0-9a-f]{6})$/i.exec(String(color ?? "").trim());
-            const value = (match === null ? "FAA364" : match[1]).toUpperCase();
+            const value = (match === null ? "FFFFFF" : match[1]).toUpperCase();
             const red = parseInt(value.slice(0, 2), 16);
             const green = parseInt(value.slice(2, 4), 16);
             const blue = parseInt(value.slice(4, 6), 16);

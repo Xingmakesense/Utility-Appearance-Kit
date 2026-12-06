@@ -1,6 +1,6 @@
 {
   "name": "utility-appearance-kit",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "Utility-Appearance-Kit：推理强度滑条、峰谷指示、图片壁纸、液态/磨砂玻璃与固定 360px 的月度书卷统计。 · Reasoning slider driven by native model settings, image wallpaper, layered glass, and a fixed-height monthly usage card.",
   "type": "module",
   "main": "host.js",
