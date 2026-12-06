@@ -1491,6 +1491,18 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
   flex-wrap: wrap;
   row-gap: 4px;
 }
+/* The changed-file hover preview (mounted only while the card is open) gets the
+   same colourless frosted sheet as the workbench column, so the diff sits on a
+   readable surface instead of straight on the wallpaper. Neutral veil only: no
+   tint, no colour. */
+html.uak-liquid [data-changes-hover-preview] {
+  background-color: rgb(18 20 24 / .22) !important;
+  backdrop-filter: blur(calc(var(--uak-glass-blur, 18px) * 1.2)) saturate(.9) !important;
+  -webkit-backdrop-filter: blur(calc(var(--uak-glass-blur, 18px) * 1.2)) saturate(.9) !important;
+  border: 1px solid rgb(255 255 255 / .12);
+  box-shadow: 0 18px 44px rgb(0 0 0 / .32);
+  border-radius: 10px;
+}
 /* L2 composer card: the real container is the composer seat's card. */
 html.uak-liquid [data-composer-card], html.uak-liquid [data-uak-glass-card],
 html.uak-liquid [class*='_composerSeat'] [class*='_card'] {
