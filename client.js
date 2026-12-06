@@ -1481,27 +1481,12 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-tab] {
   border-radius: 8px;
 }
-/* Non-fullscreen cap only: the column may never grow past this share of the
-   window, but the shell keeps owning the real width and its drag. The cap sits
-   on the panel (not on the dock) so the frosted sheet still fills the column,
-   and it is a max, never a min — shrinking must stay possible. The dock is
-   forced to fill the panel so a capped column never leaves a right-hand gap.
-   The tab strip may still wrap onto a second row instead of clipping. */
-html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
-  max-width: 32.8vw;
-}
-/* The cap only belongs to the button-triggered open. As soon as the user grabs
-   the resize edge the cap steps aside (the flag is set by
-   uakMountRightPanelDragUncap and cleared when the column closes), so a manual
-   drag may grow the column past the auto-open share. */
-html.uak-liquid [data-sidebar-right-panel][data-uak-panel-manual]:not([data-sidebar-right-panel="fullscreen"]) {
-  max-width: none;
-}
-html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"] {
-  width: 100%;
-  max-width: none;
-  margin: 0;
-}
+/* No width rules here on purpose. The shell reserves the conversation's room
+   from its own width value, so any shrink applied from this stylesheet only
+   narrowed the painted column and left a blank strip between the conversation
+   and the panel (and clamping the inline width from JS does not move the
+   reservation either). The column keeps the shell's own width; the tab strip
+   may still wrap onto a second row instead of clipping. */
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
   flex-wrap: wrap;
   row-gap: 4px;
@@ -1753,45 +1738,7 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                 observer.disconnect();
             };
         }
-        // The width cap (32.8vw) is only meant for the column that a button opens
-        // on its own. A pointer down on the column's resize edge marks it as
-        // "manually sized", which lifts the cap in CSS; closing the column clears
-        // the mark so the next automatic open is capped again.
-        function uakMountRightPanelDragUncap() {
-            if (typeof document === "undefined" || typeof MutationObserver !== "function") return () => {};
-            if (typeof document.addEventListener !== "function" || typeof document.querySelector !== "function") return () => {};
-            const MANUAL = "data-uak-panel-manual";
-            const panelOf = () => {
-                const panel = document.querySelector("[data-sidebar-right-panel]");
-                return panel instanceof HTMLElement ? panel : null;
-            };
-            const markManual = (event) => {
-                const panel = panelOf();
-                if (panel === null) return;
-                const rect = panel.getBoundingClientRect();
-                if (rect.width <= 0) return;
-                // The resize handle sits on (or just outside) the column's left
-                // edge; 18px of slack keeps the grab reliable without needing to
-                // know the shell's divider element.
-                if (event.clientX < rect.left - 18 || event.clientX > rect.left + 18) return;
-                panel.setAttribute(MANUAL, "1");
-            };
-            document.addEventListener("pointerdown", markManual, true);
-            const observer = new MutationObserver(() => {
-                const panel = panelOf();
-                if (panel === null) return;
-                if (!panel.hasAttribute("data-sidebar-right-open")) panel.removeAttribute(MANUAL);
-            });
-            observer.observe(document.documentElement, {
-                attributes: true,
-                attributeFilter: ["data-sidebar-right-open"],
-                subtree: true
-            });
-            return () => {
-                document.removeEventListener("pointerdown", markManual, true);
-                observer.disconnect();
-            };
-        }
+
         function uakMountAppearance() {
             if (typeof document === "undefined") return () => {};
             let disposed = false;
@@ -3880,10 +3827,6 @@ const DIRECTORY_SERVICES = ["remote", "remote.session"];
                 if (typeof ctx.effect === "function") ctx.effect(() => uakMountRightPanelAutoCollapse());
                 else uakMountRightPanelAutoCollapse();
             } catch (error) { console.warn("[utility-appearance-kit] right-panel auto-collapse skipped:", error); }
-            try {
-                if (typeof ctx.effect === "function") ctx.effect(() => uakMountRightPanelDragUncap());
-                else uakMountRightPanelDragUncap();
-            } catch (error) { console.warn("[utility-appearance-kit] right-panel drag uncap skipped:", error); }
             try { uakMountSettings(ctx); } catch (error) { console.warn("[utility-appearance-kit] settings unavailable:", error); }
             try {
                 if (typeof ctx.effect === "function") ctx.effect(() => uakRegisterUsagePanel(ctx, uakSettingsStore));
