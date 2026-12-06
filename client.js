@@ -1499,14 +1499,19 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-ta
   border-radius: 8px;
   color: var(--uak-paper-ink, #2a1508) !important;
 }
-/* Non-fullscreen dock budget: a pure viewport ratio (no fixed pixels), twice
-   the 2.9.1 width, pinned to the right edge so a narrowed dock never leaves a
-   gap against the window frame. The tab strip may wrap onto a second row
-   instead of clipping; fullscreen keeps its own size. */
-html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) [data-dockkit-host="dock"] {
-  max-width: calc(38vw * 5 / 3);
-  margin-left: auto;
-  margin-right: 0;
+/* The panel's width is an inline style written by the shell store, so a
+   stylesheet width cannot move it — and capping the dock only shrank the
+   frosted sheet inside a still-wide panel, which is why dragging looked like it
+   did nothing. min-width does win over the inline width: it sets a wide default
+   (twice the 2.9.1 budget, pure viewport ratio), and the dock fills 100% of it
+   so the sheet grows with the panel. The tab strip may wrap onto a second row. */
+html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  min-width: calc(38vw * 5 / 3);
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"] {
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
   flex-wrap: wrap;
@@ -1757,13 +1762,17 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                 if (!(target instanceof Element)) return;
                 if (target.closest("[data-sidebar-right-toggle], [data-dockkit-strip]") !== null) armed = 1;
             };
+            // Home-only means the WHOLE panel holds a single tab and that tab is
+            // the home screen. Counting tabs inside the first pane was wrong:
+            // switching a tab to the home view unmounted that pane's tabs and
+            // looked like "only home" while the strip still carried the others.
             const homeOnly = (panel) => {
                 const panes = panel.querySelectorAll("[data-dockkit-pane]");
                 if (panes.length !== 1) return false;
-                if (panel.querySelector("[data-dsh-guide-grid]") !== null) return true;
-                const tabs = panes[0].querySelectorAll("[data-dockkit-tab]");
+                const tabs = panel.querySelectorAll("[data-dockkit-tab]");
                 if (tabs.length !== 1) return false;
-                return HOME_LABELS.test((tabs[0].textContent || "").trim());
+                if (HOME_LABELS.test((tabs[0].textContent || "").trim())) return true;
+                return panel.querySelector("[data-dsh-guide-grid]") !== null;
             };
             const judgeAfterClose = () => {
                 pending = null;
