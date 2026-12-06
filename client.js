@@ -958,9 +958,6 @@ const DEFAULT_OPTIONS = Object.freeze({ slider: true });
 .dsh-uak-peakTip {
     position: fixed;
     z-index: 10001;
-    /* Requested: the expand popover sits at one third of its previous
-       (fully opaque) weight so it reads as a hint over the content. */
-    opacity: .33;
     width: max-content;
     max-width: 220px;
     padding: 7px 10px;
@@ -993,6 +990,12 @@ const DEFAULT_OPTIONS = Object.freeze({ slider: true });
     z-index: 20;
     border-radius: var(--dsw-radius-sm, 6px);
     cursor: default;
+}
+/* Only the backdrop is thinned to one third of the glass value: dimming the
+   whole element (opacity) also dimmed the countdown text and made it unreadable.
+   The glass rule for [role="tooltip"] is (0,2,1), so this one is (0,3,1). */
+html.uak-liquid [role="tooltip"].dsh-uak-peakTip {
+    background-color: rgb(40 40 44 / calc(var(--uak-pop-alpha, .4) / 3)) !important;
 }
 .dsh-uak-peakTip strong {
     display: block;
@@ -1453,12 +1456,14 @@ html.uak-liquid [data-sidebar-right-panel] {
   --dsw-alias-label-secondary: var(--uak-paper-ink-2, #46250f);
   --dsw-alias-label-tertiary: var(--uak-paper-ink-3, #633a1c);
   --dsw-alias-label-caption: var(--uak-paper-ink-3, #633a1c);
-  /* Cards, inputs and menus that sit on the paper stay translucent glass: the
-     veils are warm whites (or blacks on a dark paper), never an opaque fill. */
+  /* Cards and inputs that sit on the paper are dark frosted glass: a thin
+     smoked veil + blur reads as one material with the paper instead of the
+     bright plate it used to become. The tab strip is the one light frosted
+     surface (see below), which keeps the header readable at a glance. */
   --dsw-alias-bg-base: transparent;
-  --dsw-alias-bg-layer-1: var(--uak-paper-veil, rgb(255 255 255 / .16));
-  --dsw-alias-bg-layer-2: var(--uak-paper-veil-2, rgb(255 255 255 / .24));
-  --dsw-alias-bg-layer-3: var(--uak-paper-veil-3, rgb(255 255 255 / .32));
+  --dsw-alias-bg-layer-1: var(--uak-paper-veil, rgb(24 18 12 / .16));
+  --dsw-alias-bg-layer-2: var(--uak-paper-veil-2, rgb(24 18 12 / .24));
+  --dsw-alias-bg-layer-3: var(--uak-paper-veil-3, rgb(24 18 12 / .32));
   --dsw-alias-fill-secondary: var(--uak-paper-fill, rgb(42 21 8 / .10));
   --dsw-alias-interactive-bg-hover: var(--uak-paper-hover, rgb(42 21 8 / .12));
   --dsw-alias-border-l1: var(--uak-paper-border, rgb(42 21 8 / .12));
@@ -1476,7 +1481,7 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [class*='_panelCa
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] input[type="text"],
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] textarea,
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] [contenteditable="true"] {
-  background-color: var(--uak-paper-veil-2, rgb(255 255 255 / .24)) !important;
+  background-color: var(--uak-paper-veil-2, rgb(24 18 12 / .24)) !important;
   backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.08);
   -webkit-backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.08);
   border-color: var(--uak-paper-border, rgb(42 21 8 / .18)) !important;
@@ -1486,16 +1491,22 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] ::placeholder {
   color: var(--uak-paper-ink-3, #633a1c) !important;
   opacity: 1;
 }
-/* Non-fullscreen dock budget: the workbench takes a little over a third of the
-   window so the conversation keeps a usable column, and its tab strip may wrap
-   onto a second row instead of clipping. Fullscreen keeps its own sizing. */
+/* Non-fullscreen dock budget: a pure viewport ratio (no fixed pixels), five
+   sixths of the previous 38vw, and the column is pinned to the right edge so a
+   narrowed dock never leaves a gap against the window frame. The tab strip may
+   wrap onto a second row instead of clipping; fullscreen keeps its own size. */
 html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) [data-dockkit-host="dock"] {
-  max-width: min(38vw, 620px);
-  min-width: 240px;
+  max-width: calc(38vw * 5 / 6);
+  margin-left: auto;
+  margin-right: 0;
 }
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
   flex-wrap: wrap;
   row-gap: 4px;
+  background-color: var(--uak-paper-strip, rgb(255 255 255 / .18)) !important;
+  backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.05);
+  -webkit-backdrop-filter: blur(var(--uak-glass-blur, 18px)) saturate(1.05);
+  border-bottom: 1px solid var(--uak-paper-border, rgb(42 21 8 / .18));
 }
 /* L2 composer card: the real container is the composer seat's card. */
 html.uak-liquid [data-composer-card], html.uak-liquid [data-uak-glass-card],
@@ -1563,12 +1574,15 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
             const set = (name, next) => root.style.setProperty(name, next);
             set("--uak-paper", "#" + value);
             if (light) {
+                // Light paper: dark smoked glass for the components, one light
+                // frosted strip for the header, dark ink everywhere.
                 set("--uak-paper-ink", "#2a1508");
                 set("--uak-paper-ink-2", "rgb(42 21 8 / .78)");
                 set("--uak-paper-ink-3", "rgb(42 21 8 / .62)");
-                set("--uak-paper-veil", "rgb(255 255 255 / .16)");
-                set("--uak-paper-veil-2", "rgb(255 255 255 / .24)");
-                set("--uak-paper-veil-3", "rgb(255 255 255 / .32)");
+                set("--uak-paper-veil", "rgb(24 18 12 / .16)");
+                set("--uak-paper-veil-2", "rgb(24 18 12 / .24)");
+                set("--uak-paper-veil-3", "rgb(24 18 12 / .32)");
+                set("--uak-paper-strip", "rgb(255 255 255 / .18)");
                 set("--uak-paper-fill", "rgb(42 21 8 / .10)");
                 set("--uak-paper-hover", "rgb(42 21 8 / .12)");
                 set("--uak-paper-border", "rgb(42 21 8 / .18)");
@@ -1576,12 +1590,13 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                 set("--uak-paper-ink", "#f7f2ec");
                 set("--uak-paper-ink-2", "rgb(247 242 236 / .82)");
                 set("--uak-paper-ink-3", "rgb(247 242 236 / .66)");
-                set("--uak-paper-veil", "rgb(0 0 0 / .18)");
-                set("--uak-paper-veil-2", "rgb(0 0 0 / .26)");
-                set("--uak-paper-veil-3", "rgb(0 0 0 / .34)");
-                set("--uak-paper-fill", "rgb(0 0 0 / .16)");
-                set("--uak-paper-hover", "rgb(255 255 255 / .12)");
-                set("--uak-paper-border", "rgb(255 255 255 / .18)");
+                set("--uak-paper-veil", "rgb(255 255 255 / .14)");
+                set("--uak-paper-veil-2", "rgb(255 255 255 / .22)");
+                set("--uak-paper-veil-3", "rgb(255 255 255 / .30)");
+                set("--uak-paper-strip", "rgb(255 255 255 / .12)");
+                set("--uak-paper-fill", "rgb(255 255 255 / .14)");
+                set("--uak-paper-hover", "rgb(255 255 255 / .18)");
+                set("--uak-paper-border", "rgb(255 255 255 / .22)");
             }
         }
         let uakLastAppearance = null;
@@ -1720,24 +1735,23 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                 }
             }
         }
-        // The right workbench folds itself away when the home/guide pane is the
-        // only thing left, but never when the shell opened it on its own (that
-        // is the state the user asked to keep). "The user opened it" is tracked
-        // from clicks on the toggle, the tab strip or the panel itself.
+        // Leftover-workbench rule requested by the user: opening the panel by
+        // hand arms a counter (1). While it is armed nothing is judged. Only a
+        // tab deletion runs one judgement: if the home/guide pane is all that is
+        // left, the counter drops back to 0 and the panel folds itself away.
+        // A shell-invoked panel is therefore never closed; only work the user
+        // opened and then emptied is.
         function uakMountRightPanelAutoCollapse() {
             if (typeof document === "undefined" || typeof MutationObserver !== "function") return () => {};
             if (typeof document.addEventListener !== "function" || typeof document.querySelector !== "function") return () => {};
             const HOME_LABELS = /^(首页|主页|指南|使用指南|新手引导|Home|Guide|Welcome)$/i;
             let disposed = false;
-            let timer = null;
-            let userTouchedAt = 0;
-            let handled = false;
+            let armed = 0;
+            let pending = null;
             const markUser = (event) => {
                 const target = event.target;
                 if (!(target instanceof Element)) return;
-                if (target.closest("[data-sidebar-right-toggle], [data-dockkit-strip], [data-sidebar-right-panel]") !== null) {
-                    userTouchedAt = Date.now();
-                }
+                if (target.closest("[data-sidebar-right-toggle], [data-dockkit-strip]") !== null) armed = 1;
             };
             const homeOnly = (panel) => {
                 const panes = panel.querySelectorAll("[data-dockkit-pane]");
@@ -1747,32 +1761,32 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                 if (tabs.length !== 1) return false;
                 return HOME_LABELS.test((tabs[0].textContent || "").trim());
             };
-            const evaluate = () => {
-                timer = null;
-                if (disposed) return;
+            const judgeAfterClose = () => {
+                pending = null;
+                if (disposed || armed !== 1) return;
                 const panel = document.querySelector("[data-sidebar-right-panel]");
-                if (!(panel instanceof HTMLElement)) return;
-                if (!panel.hasAttribute("data-sidebar-right-open")) { handled = false; return; }
-                if (handled) return;
-                // A shell-invoked panel stays open: only fold what a click opened.
-                if (Date.now() - userTouchedAt > 2000) return;
+                if (!(panel instanceof HTMLElement) || !panel.hasAttribute("data-sidebar-right-open")) return;
                 if (!homeOnly(panel)) return;
+                armed = 0;
                 const toggle = document.querySelector("[data-sidebar-right-toggle]");
-                if (!(toggle instanceof HTMLElement)) return;
-                handled = true;
-                toggle.click();
+                if (toggle instanceof HTMLElement) toggle.click();
             };
-            const schedule = () => {
-                if (timer !== null) return;
-                timer = setTimeout(evaluate, 180);
-            };
+            const removedTab = (records) => records.some((record) => {
+                for (const node of record.removedNodes) {
+                    if (!(node instanceof Element)) continue;
+                    if (node.matches("[data-dockkit-tab]") || node.querySelector("[data-dockkit-tab]") !== null) return true;
+                }
+                return false;
+            });
             document.addEventListener("pointerdown", markUser, true);
-            const observer = new MutationObserver(schedule);
+            const observer = new MutationObserver((records) => {
+                if (pending !== null || !removedTab(records)) return;
+                pending = setTimeout(judgeAfterClose, 160);
+            });
             observer.observe(document.documentElement, { childList: true, subtree: true });
-            schedule();
             return () => {
                 disposed = true;
-                if (timer !== null) clearTimeout(timer);
+                if (pending !== null) clearTimeout(pending);
                 document.removeEventListener("pointerdown", markUser, true);
                 observer.disconnect();
             };

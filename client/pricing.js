@@ -156,9 +156,6 @@
 .dsh-uak-peakTip {
     position: fixed;
     z-index: 10001;
-    /* Requested: the expand popover sits at one third of its previous
-       (fully opaque) weight so it reads as a hint over the content. */
-    opacity: .33;
     width: max-content;
     max-width: 220px;
     padding: 7px 10px;
@@ -191,6 +188,12 @@
     z-index: 20;
     border-radius: var(--dsw-radius-sm, 6px);
     cursor: default;
+}
+/* Only the backdrop is thinned to one third of the glass value: dimming the
+   whole element (opacity) also dimmed the countdown text and made it unreadable.
+   The glass rule for [role="tooltip"] is (0,2,1), so this one is (0,3,1). */
+html.uak-liquid [role="tooltip"].dsh-uak-peakTip {
+    background-color: rgb(40 40 44 / calc(var(--uak-pop-alpha, .4) / 3)) !important;
 }
 .dsh-uak-peakTip strong {
     display: block;
