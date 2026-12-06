@@ -73,7 +73,7 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-ta
    forced to fill the panel so a capped column never leaves a right-hand gap.
    The tab strip may still wrap onto a second row instead of clipping. */
 html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
-  max-width: 34vw;
+  max-width: 32.8vw;
 }
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"] {
   width: 100%;
