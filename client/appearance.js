@@ -66,10 +66,27 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] [data-dockkit-tab] {
   border-radius: 8px;
 }
-/* No width rules at all: the column keeps the shell's own inline width and the
-   shell's own drag. Persistence is handled in JS (uakMountRightPanelWidthMemory)
-   because DSH stores the layout but never the column width. The tab strip may
-   still wrap onto a second row instead of clipping. */
+/* Non-fullscreen cap only: the column may never grow past this share of the
+   window, but the shell keeps owning the real width and its drag. The cap sits
+   on the panel (not on the dock) so the frosted sheet still fills the column,
+   and it is a max, never a min — shrinking must stay possible. The dock is
+   forced to fill the panel so a capped column never leaves a right-hand gap.
+   The tab strip may still wrap onto a second row instead of clipping. */
+html.uak-liquid [data-sidebar-right-panel]:not([data-sidebar-right-panel="fullscreen"]) {
+  max-width: 32.8vw;
+}
+/* The cap only belongs to the button-triggered open. As soon as the user grabs
+   the resize edge the cap steps aside (the flag is set by
+   uakMountRightPanelDragUncap and cleared when the column closes), so a manual
+   drag may grow the column past the auto-open share. */
+html.uak-liquid [data-sidebar-right-panel][data-uak-panel-manual]:not([data-sidebar-right-panel="fullscreen"]) {
+  max-width: none;
+}
+html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"] {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
   flex-wrap: wrap;
   row-gap: 4px;
@@ -321,68 +338,34 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                 observer.disconnect();
             };
         }
-        // DSH restores its layout (tabs, split ratios) but never the column
-        // width: the shell passes it in as a prop from an in-memory default, so
-        // every restart resets it. There is no profile option for it either, so
-        // the only supported place to remember it is the plugin: record the
-        // ratio the user dragged to, then restore that ratio whenever the column
-        // opens and when the window resizes. No cap, no minimum, no fighting the
-        // drag itself.
-        function uakMountRightPanelWidthMemory() {
-            if (typeof document === "undefined" || typeof window === "undefined") return () => {};
+        // The width cap (32.8vw) is only meant for the column that a button opens
+        // on its own. A pointer down on the column's resize edge marks it as
+        // "manually sized", which lifts the cap in CSS; closing the column clears
+        // the mark so the next automatic open is capped again.
+        function uakMountRightPanelDragUncap() {
+            if (typeof document === "undefined" || typeof MutationObserver !== "function") return () => {};
             if (typeof document.addEventListener !== "function" || typeof document.querySelector !== "function") return () => {};
-            if (typeof window.localStorage === "undefined" || typeof MutationObserver !== "function") return () => {};
-            const KEY = "utility-appearance-kit/right-panel-ratio";
-            let disposed = false;
-            let pending = null;
+            const MANUAL = "data-uak-panel-manual";
             const panelOf = () => {
                 const panel = document.querySelector("[data-sidebar-right-panel]");
                 return panel instanceof HTMLElement ? panel : null;
             };
-            const savedRatio = () => {
-                try {
-                    const value = Number(localStorage.getItem(KEY));
-                    return Number.isFinite(value) && value > 0.08 && value < 0.92 ? value : 0;
-                } catch {
-                    return 0;
-                }
-            };
-            const remember = () => {
+            const markManual = (event) => {
                 const panel = panelOf();
-                if (panel === null || typeof window.innerWidth !== "number") return;
-                const width = panel.getBoundingClientRect().width;
-                if (width <= 0) return;
-                const ratio = width / window.innerWidth;
-                if (ratio <= 0.08 || ratio >= 0.92) return;
-                try { localStorage.setItem(KEY, ratio.toFixed(4)); } catch { /* storage disabled */ }
+                if (panel === null) return;
+                const rect = panel.getBoundingClientRect();
+                if (rect.width <= 0) return;
+                // The resize handle sits on (or just outside) the column's left
+                // edge; 18px of slack keeps the grab reliable without needing to
+                // know the shell's divider element.
+                if (event.clientX < rect.left - 18 || event.clientX > rect.left + 18) return;
+                panel.setAttribute(MANUAL, "1");
             };
-            const restore = () => {
-                const ratio = savedRatio();
-                const panel = panelOf();
-                if (ratio === 0 || panel === null) return;
-                if (!panel.hasAttribute("data-sidebar-right-open")) return;
-                const width = Math.round(ratio * window.innerWidth);
-                if (width < 200) return;
-                if (Math.abs(panel.getBoundingClientRect().width - width) < 2) return;
-                // Both the box and the shell's own variable so the slide-in
-                // translation matches the restored width.
-                panel.style.width = `${width}px`;
-                panel.style.setProperty("--dsh-sidebar-width", `${width}px`);
-            };
-            const schedule = (task) => {
-                if (pending !== null) clearTimeout(pending);
-                pending = setTimeout(() => {
-                    pending = null;
-                    if (!disposed) task();
-                }, 80);
-            };
-            const onPointerUp = () => schedule(remember);
-            const onResize = () => schedule(restore);
-            document.addEventListener("pointerup", onPointerUp, true);
-            window.addEventListener("resize", onResize);
+            document.addEventListener("pointerdown", markManual, true);
             const observer = new MutationObserver(() => {
                 const panel = panelOf();
-                if (panel !== null && panel.hasAttribute("data-sidebar-right-open")) schedule(restore);
+                if (panel === null) return;
+                if (!panel.hasAttribute("data-sidebar-right-open")) panel.removeAttribute(MANUAL);
             });
             observer.observe(document.documentElement, {
                 attributes: true,
@@ -390,10 +373,7 @@ html.uak-liquid [class*='_portal_']::before, html.uak-liquid [class*='_list_']::
                 subtree: true
             });
             return () => {
-                disposed = true;
-                if (pending !== null) clearTimeout(pending);
-                document.removeEventListener("pointerup", onPointerUp, true);
-                window.removeEventListener("resize", onResize);
+                document.removeEventListener("pointerdown", markManual, true);
                 observer.disconnect();
             };
         }
