@@ -51,8 +51,11 @@ html.uak-liquid [data-sidebar-right-panel] {
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-host="dock"],
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-empty] {
   background-color: rgb(18 20 24 / .22) !important;
-  backdrop-filter: blur(calc(var(--uak-glass-blur, 18px) * 1.2)) saturate(.9) !important;
-  -webkit-backdrop-filter: blur(calc(var(--uak-glass-blur, 18px) * 1.2)) saturate(.9) !important;
+  /* Frozen at the shipped look (glass blur 6 x 1.2 = 7.2px). This surface is
+     deliberately independent of the slider: changing the blur setting must not
+     reshape the workbench column. */
+  backdrop-filter: blur(7.2px) saturate(.9) !important;
+  -webkit-backdrop-filter: blur(7.2px) saturate(.9) !important;
 }
 html.uak-liquid [data-sidebar-right-panel] [data-dockkit-pane] {
   background-color: transparent !important;
@@ -82,8 +85,9 @@ html.uak-liquid [data-sidebar-right-panel] [data-dockkit-strip] {
    tint, no colour. */
 html.uak-liquid [data-changes-hover-preview] {
   background-color: rgb(18 20 24 / .22) !important;
-  backdrop-filter: blur(calc(var(--uak-glass-blur, 18px) * 1.2)) saturate(.9) !important;
-  -webkit-backdrop-filter: blur(calc(var(--uak-glass-blur, 18px) * 1.2)) saturate(.9) !important;
+  /* Same frozen recipe as the workbench column (7.2px), not the slider value. */
+  backdrop-filter: blur(7.2px) saturate(.9) !important;
+  -webkit-backdrop-filter: blur(7.2px) saturate(.9) !important;
   border: 1px solid rgb(255 255 255 / .12);
   box-shadow: 0 18px 44px rgb(0 0 0 / .32);
   border-radius: 10px;

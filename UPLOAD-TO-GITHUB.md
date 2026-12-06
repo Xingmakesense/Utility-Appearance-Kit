@@ -39,11 +39,11 @@ node scripts/build-client.mjs
 pnpm pack --pack-destination dist
 ```
 
-将生成的 `.tgz` 上传到 GitHub Releases。版本号为 `2.10.3`，建议标签 `v2.10.3`：
+将生成的 `.tgz` 上传到 GitHub Releases。版本号为 `2.10.4`，建议标签 `v2.10.4`：
 
 ```bash
-git tag -a v2.10.3 -m "2.10.3"
-git push origin v2.10.3
+git tag -a v2.10.4 -m "2.10.4"
+git push origin v2.10.4
 ```
 
 ## 必须排除
